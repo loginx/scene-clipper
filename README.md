@@ -4,6 +4,14 @@ Turn a line of dialogue into a subtitled MP4 and a GIF.
 The tool finds the line in the subtitles and uses the audio to pick the cut.
 One command makes both files and starts a local player and gallery.
 
+<p>
+  <img src="docs/images/dark-past.gif" width="49%" alt="A man holds up a blade and says, “This blade has a dark past.”">
+  <img src="docs/images/sit-still.gif" width="49%" alt="Sintel bandages a young dragon and says, “Hey, sit still.”">
+</p>
+
+GIFs and screenshots from Sintel (c) copyright Blender Foundation, durian.blender.org, CC BY 3.0.
+See the [film](https://durian.blender.org/) and [license](https://creativecommons.org/licenses/by/3.0/).
+
 ## Requirements
 
 Use Docker with Compose v2 or later and Linux containers.
@@ -35,6 +43,24 @@ Open the [player](http://127.0.0.1:8080/w/dark-past) or the
 Find the MP4 and GIF in `data/pub/v/`.
 Run `docker compose down` to stop the server.
 Run `docker compose up -d web` to start it again.
+
+## Play and share clips
+
+In the player, search the transcript. Select a timestamp to play that line.
+
+![The Sintel player highlights “Hey, sit still” in the transcript as the line plays.](docs/images/player.webp)
+
+In the gallery, search by title or quote. Select a preview to play the video.
+
+![Three Sintel cards in the gallery with quotes, clip lengths and Share buttons.](docs/images/gallery.webp)
+
+Select **Share** on a card to download the MP4 or GIF, add a caption, or copy a link.
+The links work on this computer. To share with someone else, send the file.
+
+<p>
+  <img src="docs/images/share.webp" width="68%" alt="A search for blade returns one card. The desktop Share menu shows download, caption, link, player and offline options.">
+  <img src="docs/images/share-phone.webp" width="30%" alt="At phone width, the Share menu opens at the bottom of the gallery for “Hey, sit still.”">
+</p>
 
 ## Clip your own media
 
@@ -68,7 +94,7 @@ Repeat an interrupted command to resume it. Keep `data/` and `models/` between r
 ## Tests and licenses
 
 Run `docker compose build --no-cache` to rebuild and run the offline tests.
-They use synthetic dialogue. No movies or models ship with the code.
+They use synthetic dialogue. The full movie and the models are separate downloads.
 
 Only clip media you have the right to use.
 
