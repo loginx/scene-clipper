@@ -80,6 +80,32 @@ Use `--match 2` to choose the second match.
 Use `--no-publish` to keep the render in `data/work/` only.
 Repeat an interrupted command to resume it. Keep `data/` and `models/` between runs.
 
+## Use it with an AI agent
+
+The [Scene Clipper skill](skills/scene-clipper/SKILL.md) helps an agent turn a
+scene description into a subtitle search. The agent checks the cut before
+it makes the clip and GIF.
+
+Run the commands for your agent from the repository root.
+
+For [Claude Code](https://code.claude.com/docs/en/skills), install the skill for your account.
+
+```sh
+mkdir -p ~/.claude/skills
+ln -s "$PWD/skills/scene-clipper" ~/.claude/skills/scene-clipper
+```
+
+For [Codex](https://developers.openai.com/codex/skills/), install it in this repository.
+
+```sh
+mkdir -p .agents/skills
+ln -s ../../skills/scene-clipper .agents/skills/scene-clipper
+```
+
+Start a session in this repository and try this request.
+
+> In Sintel, find the part about the blade’s dark past. Make a short clip and a GIF.
+
 ## Limits
 
 - Quote search cannot read image subtitles. Default limits are 10 minutes per MP4 and 15 seconds per GIF.
