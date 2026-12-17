@@ -21,26 +21,29 @@ The build and first run need internet access.
 Whisper runs on the CPU. Its models use about 2 GB of disk space.
 Allow more space for the image, your media and the output.
 
-## Quick start with Sintel
+## Quick start
 
-Start in the `scene-clipper` directory. In a POSIX shell, run
+Start in the `scene-clipper` directory. Set `CLIP_MEDIA` to the folder
+that holds your movies and shows. The tool mounts it read-only.
+In a POSIX shell, run
 
 ```sh
-mkdir -p media data/pub models
+mkdir -p data/pub models
 export CLIP_USER="$(id -u):$(id -g)"
+export CLIP_MEDIA=/path/to/your/media
 docker compose build clip
 ```
 
-Download [Sintel by the Blender Foundation](https://download.blender.org/durian/movies/Sintel.2010.720p.mkv.zip)
-([CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)).
-Extract `Sintel.2010.720p.mkv` into `media/`.
+Give `--file` as a path inside that folder and `--quote` as the line you want.
+Quote search needs English text subtitles, either embedded in the video or in a
+matching file such as `The.Office.US.S08E02.en.srt` next to `The.Office.US.S08E02.mkv`.
 
 ```sh
-docker compose run --rm clip --file Sintel.2010.720p.mkv \
-  --quote "This blade has a dark past" --slug dark-past
+docker compose run --rm clip --file The.Office.US.S08E02.mkv \
+  --quote "why waste time say lot word when few word do trick" --slug few-word
 ```
 
-Open the [player](http://127.0.0.1:8080/w/dark-past) or the
+Open the [player](http://127.0.0.1:8080/w/few-word) or the
 [gallery](http://127.0.0.1:8080/gifs/).
 Find the MP4 and GIF in `data/pub/v/`.
 Run `docker compose down` to stop the server.
@@ -64,12 +67,9 @@ The links work on this computer. To share with someone else, send the file.
   <img src="docs/images/share-phone.webp" width="30%" alt="On a phone, the Share menu opens at the bottom of the gallery for Kevin’s “few word” clip.">
 </p>
 
-## Clip your own media
+## Pick the right moment
 
-Put your video in `media/` or set `CLIP_MEDIA` to an absolute directory.
-The tool mounts it read-only. Use a new slug for each clip.
-For quote search, use embedded English text subtitles or a matching
-file such as `Home.Alone.1990.en.srt` next to `Home.Alone.1990.mkv`.
+Use a new slug for each clip.
 
 In *Home Alone*, the line “les incompetents” comes up twice.
 This example cuts the first one. Check the times for your edition.
