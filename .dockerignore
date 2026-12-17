@@ -1,0 +1,10 @@
+**
+!clip/**/*.py
+!constraints.txt
+!player/*
+!profiles/default.toml
+!schemas/*.json
+!share-clip.py
+!test_*.py
+!validate_records.py
+!web.py

@@ -1,0 +1,12 @@
+media = "/media"
+folders = [""]
+fonts = "/usr/share/fonts/truetype/dejavu"
+models = "/models"
+work = "/data/work"
+pub = "/data/pub/v"
+state = "/data/state.json"
+gif_index = "/data/gifs.json"
+backup = "/data/backup-presubs-"
+watch = "http://127.0.0.1:8080/w/"
+files = "http://127.0.0.1:8080/v/"
+gallery = "http://127.0.0.1:8080/gifs/"

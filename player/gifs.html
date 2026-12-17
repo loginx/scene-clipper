@@ -1,0 +1,1680 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>GIF collection</title>
+<link rel="manifest" href="/gifs/app.webmanifest">
+<meta name="theme-color" content="#2f6fde">
+<link rel="icon" type="image/png" sizes="192x192" href="/gifs/icon-192.png">
+<link rel="apple-touch-icon" href="/gifs/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="GIFs">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style>
+  :root { --bg:#f6f6f4; --card:#fff; --ink:#1c1c1a; --muted:#6b6b66; --line:#e2e2dd; --accent:#2f6fde; --ok:#1d8a4a; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#141413; --card:#1e1e1c; --ink:#ececea; --muted:#9a9a94; --line:#33332f; --accent:#6d9cff; --ok:#4cc27e; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  header { position:sticky; top:0; z-index:2; background:var(--bg); padding:14px 16px 10px; border-bottom:1px solid var(--line); }
+  h1 { font-size:18px; margin:0 0 8px; font-weight:650; }
+  h1 small { color:var(--muted); font-weight:400; font-size:13px; margin-left:6px; }
+  input[type=search] { width:100%; max-width:560px; padding:9px 12px; font-size:16px; border:1px solid var(--line);
+    border-radius:8px; background:var(--card); color:var(--ink); }
+  main { padding:16px; display:grid; gap:14px; grid-template-columns:repeat(auto-fill, minmax(250px, 1fr)); }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; overflow:hidden; display:flex; flex-direction:column; }
+  .pic { aspect-ratio:16/9; background:#000; display:block; width:100%; object-fit:contain; cursor:pointer; }
+  .media { position:relative; }
+  .media .play { position:absolute; left:50%; top:50%; width:52px; height:52px; margin:-26px 0 0 -26px; border-radius:50%;
+    background:rgba(0,0,0,.55); color:#fff; display:grid; place-items:center; font-size:20px; padding-left:4px;
+    pointer-events:none; box-shadow:0 0 0 2px rgba(255,255,255,.8); }
+  .media.playing .play { display:none; }
+  .media .close { position:absolute; top:6px; right:6px; z-index:1; flex:none; width:32px; height:32px; padding:0; border:0;
+    border-radius:50%; background:rgba(0,0,0,.6); color:#fff; font-size:16px; line-height:32px; }
+  .media:not(.playing) .close { display:none; }
+  .media .fs { position:absolute; right:6px; bottom:6px; z-index:1; flex:none; width:36px; height:36px; padding:0; border:0;
+    border-radius:50%; background:rgba(0,0,0,.55); color:#fff; display:grid; place-items:center; }
+  .media .fs svg { width:18px; height:18px; }
+  .media.playing .fs { display:none; }
+  .body { padding:10px 12px 12px; display:flex; flex-direction:column; gap:6px; flex:1; }
+  .title { font-weight:600; }
+  .quote { color:var(--muted); font-size:13px; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+  .meta { color:var(--muted); font-size:12px; }
+  .foot { display:flex; align-items:center; gap:10px; margin-top:auto; padding-top:4px; }
+  .foot .info { flex:1; min-width:0; display:flex; flex-wrap:wrap; gap:2px 10px; color:var(--muted); font-size:12px; }
+  .smark { color:var(--ok); font-weight:600; }
+  .smark.err { color:#b3261e; }
+  .smark[hidden] { display:none; }
+  button.share { flex:none; display:inline-flex; align-items:center; gap:7px; min-height:40px; padding:8px 18px; border-radius:99px; }
+  button.share svg { width:17px; height:17px; }
+  .btns { display:flex; flex-wrap:wrap; gap:8px; margin-top:auto; padding-top:4px; }
+  button { flex:1 1 auto; padding:8px 10px; border-radius:7px; border:1px solid var(--line); background:var(--card); color:var(--ink);
+    font:inherit; font-size:14px; cursor:pointer; }
+  button.primary { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600; }
+  button.done { background:var(--ok); border-color:var(--ok); color:#fff; }
+  .empty { color:var(--muted); padding:24px 16px; }
+  .bar { display:flex; flex-wrap:wrap; align-items:center; gap:6px 12px; margin-top:8px; font-size:13px; color:var(--muted); }
+  .bar button { flex:0 0 auto; padding:5px 10px; font-size:13px; }
+  .pill { background:#b3261e; color:#fff; border-radius:99px; padding:1px 9px; font-weight:600; font-size:12px; }
+  .note { flex-basis:100%; }
+  .switch[aria-checked=true] { border-color:var(--ok); color:var(--ok); }
+  /* Share menu (2026-11-29): a bottom sheet on phones, a popover next to the button with a mouse on a wide screen */
+  .menu-in { gap:2px; padding-top:6px; }
+  .grab { flex:none; width:36px; height:4px; border-radius:2px; background:var(--line); align-self:center; margin:0 0 4px; }
+  .mlist { display:flex; flex-direction:column; }
+  .msep { height:1px; background:var(--line); margin:4px 0; }
+  .mi { display:flex; align-items:center; gap:14px; width:100%; min-height:54px; padding:7px 6px; border:0; border-radius:10px;
+    background:none; color:var(--ink); text-align:left; font:inherit; text-decoration:none; cursor:pointer; }
+  .mi:hover, .mi:focus-visible { background:var(--bg); }
+  .mi:focus-visible { outline:2px solid var(--accent); outline-offset:-2px; }
+  .mi .ic { flex:none; width:38px; height:38px; border-radius:50%; display:grid; place-items:center; background:var(--bg);
+    color:var(--accent); font:700 11px/1 system-ui, sans-serif; }
+  .mi:hover .ic, .mi:focus-visible .ic { background:var(--card); }
+  .mi .ic svg { width:20px; height:20px; }
+  .mi .tx { flex:1; min-width:0; display:flex; flex-direction:column; }
+  .mi b { font-weight:600; font-size:15px; }
+  .mi small { color:var(--muted); font-size:12.5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .mi[aria-disabled=true] { cursor:default; background:none; }
+  .mi[aria-disabled=true] .ic, .mi[aria-disabled=true] b { opacity:.45; }
+  .mi.err small { color:#b3261e; }
+  .mi .tog { flex:none; position:relative; width:38px; height:22px; border-radius:11px; background:var(--line); transition:background .15s; }
+  .mi .tog::after { content:""; position:absolute; left:3px; top:3px; width:16px; height:16px; border-radius:50%; background:#fff;
+    box-shadow:0 1px 2px rgba(0,0,0,.3); transition:transform .15s; }
+  .mi[aria-checked=true] .tog { background:var(--ok); }
+  .mi[aria-checked=true] .tog::after { transform:translateX(16px); }
+  .mi[aria-checked=true] .ic { color:var(--ok); }
+  #menuNote { margin:4px 6px 0; }
+  #menuDrag { display:flex; align-items:center; gap:12px; margin:6px; color:var(--muted); font-size:12.5px; }
+  #menuDrag[hidden] { display:none; }
+  #menuDrag img { width:112px; height:64px; object-fit:contain; background:#000; border-radius:6px; cursor:grab; }
+  @media (pointer:coarse) { #menuDrag { display:none; } }
+  .sheet.pop { background:transparent; align-items:flex-start; justify-content:flex-start; }
+  .sheet.pop .menu-in { position:fixed; width:340px; max-height:calc(100vh - 16px); border-radius:12px; padding:6px 8px 8px;
+    border:1px solid var(--line); box-shadow:0 10px 32px rgba(0,0,0,.28); }
+  .sheet.pop .grab { display:none; }
+  #toast { position:fixed; left:50%; bottom:calc(22px + env(safe-area-inset-bottom)); z-index:20; max-width:calc(100vw - 32px);
+    transform:translate(-50%, 16px); opacity:0; pointer-events:none; transition:opacity .18s, transform .18s;
+    background:var(--ink); color:var(--bg); padding:10px 18px; border-radius:99px; font-size:14px; font-weight:600;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #toast.on { opacity:1; transform:translate(-50%, 0); }
+  /* Caption maker */
+  body.noscroll { overflow:hidden; }
+  .sheet { position:fixed; inset:0; z-index:10; background:rgba(0,0,0,.55); display:flex; align-items:flex-end; justify-content:center; }
+  .sheet[hidden] { display:none; }
+  .sheet-in { background:var(--card); width:100%; max-width:560px; max-height:100%; overflow:auto; border-radius:14px 14px 0 0;
+    padding:10px 16px calc(14px + env(safe-area-inset-bottom)); display:flex; flex-direction:column; gap:10px; }
+  .sheet-head { display:flex; align-items:center; gap:10px; }
+  .sheet-head b { font-size:16px; }
+  .sheet-head span { color:var(--muted); font-size:13px; flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .sheet-head button { flex:none; width:34px; height:34px; padding:0; border-radius:50%; }
+  .cap-view { flex:none; position:sticky; top:-10px; z-index:2; display:grid; place-items:center; background:var(--bg); border-radius:8px; overflow:hidden; min-height:120px; }
+  .cap-view canvas, .cap-view #capOut { position:relative; z-index:1; display:block; max-width:100%; max-height:44vh; width:auto; height:auto; }
+  .cap-view #capOut { max-height:50vh; background:#000; }
+  @media (max-height: 940px) { .cap-view canvas { max-height:32vh; } }   /* phones: the preview stays in view while picking lines */
+  .cap-view canvas[hidden], .cap-view #capOut[hidden] { display:none; }
+  .cap-view video.capsrc { position:absolute; left:50%; top:50%; width:64px; height:36px; margin:-18px 0 0 -32px; z-index:0; }
+  #capText { width:100%; min-height:64px; resize:vertical; padding:9px 11px; font:600 16px/1.3 system-ui, -apple-system, "Segoe UI", sans-serif;
+    border:1px solid var(--line); border-radius:8px; background:var(--bg); color:var(--ink); }
+  .cap-row { display:flex; flex-wrap:wrap; align-items:center; gap:8px; font-size:13px; color:var(--muted); }
+  .cap-row .link { flex:none; padding:3px 9px; font-size:13px; }
+  .seg { display:inline-flex; border:1px solid var(--line); border-radius:8px; overflow:hidden; }
+  .seg button { flex:none; border:0; border-radius:0; padding:6px 11px; font-size:13px; }
+  .seg button + button { border-left:1px solid var(--line); }
+  .seg button[aria-pressed=true] { background:var(--accent); color:#fff; }
+  .chk { display:inline-flex; align-items:center; gap:5px; color:var(--ink); }
+  #cap [hidden] { display:none !important; }
+  .cap-lbl { flex:none; min-width:38px; font-weight:600; }
+  #capDims { font-size:12px; }
+  .cap-est { align-self:center; font-size:13px; color:var(--muted); font-variant-numeric:tabular-nums; }
+  #capSubsWhy { color:var(--muted); font-size:12px; }
+  #capSubsRow.off { opacity:.5; }
+  .cap-src { font-size:13px; color:var(--muted); }
+  .trim .track { position:relative; height:36px; margin:0 14px; touch-action:none; cursor:pointer; }
+  .trim .track::before { content:""; position:absolute; left:0; right:0; top:16px; height:4px; border-radius:2px; background:var(--line); }
+  .trim .sel { position:absolute; top:14px; height:8px; border-radius:4px; background:var(--accent); }
+  .trim .h { position:absolute; top:4px; flex:none; width:28px; height:28px; margin-left:-14px; padding:0; border-radius:50%;
+    background:var(--card); border:3px solid var(--accent); touch-action:none; }
+  .trim .h:focus-visible { outline:2px solid var(--ink); }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; }
+  .chips button { flex:none; padding:5px 11px; border-radius:99px; font-size:13px; }
+  .chips button[aria-pressed=true] { background:var(--accent); color:#fff; border-color:var(--accent); }
+  .cap-lines { position:relative; list-style:none; margin:0; padding:0; max-height:38vh; overflow:auto; border:1px solid var(--line); border-radius:8px; }
+  .cap-lines li + li { border-top:1px solid var(--line); }
+  .cap-lines button { display:flex; gap:10px; align-items:baseline; width:100%; text-align:left; border:0; border-radius:0;
+    padding:9px 11px; font-size:14px; line-height:1.3; background:transparent; color:var(--ink); }
+  .cap-lines .t { flex:none; min-width:44px; font-variant-numeric:tabular-nums; color:var(--muted); font-size:12px; }
+  .cap-lines li.in button { background:color-mix(in srgb, var(--accent) 18%, transparent); }
+  .cap-lines button { -webkit-touch-callout:none; -webkit-user-select:none; user-select:none; }
+  .cap-lines li.in button { box-shadow:inset 4px 0 0 var(--accent); }
+  .cap-lines li.start button::after, .cap-lines li.end button::after { flex:none; margin-left:auto; align-self:center; padding:2px 7px;
+    border-radius:99px; background:var(--accent); color:#fff; font-size:11px; font-weight:700; }
+  .cap-lines li.start button::after { content:"Start"; }
+  .cap-lines li.end button::after { content:"End"; }
+  .cap-lines li.start.end button::after { content:"Start · End"; }
+  #capPickRow .link { flex:none; padding:3px 11px; font-size:13px; }
+  .cap-lines li.now .t { color:var(--accent); font-weight:700; }
+  .nudges button { flex:none; padding:4px 9px; font-size:13px; font-variant-numeric:tabular-nums; }
+  .nudges .cap-lbl { min-width:0; margin-left:4px; }
+  .cap-warn { margin:0; font-size:13px; color:#b3261e; }
+  .cap-hint { margin:0; display:flex; flex-wrap:wrap; align-items:center; gap:8px; font-size:13px; }
+  .cap-hint .link { flex:none; padding:3px 9px; font-size:13px; }
+  .cap-hint[hidden] { display:none; }
+  @media (prefers-color-scheme: dark) { .cap-warn { color:#ff8a80; } }
+  .cap-stage { display:flex; flex-direction:column; gap:10px; }
+  .cap-stage[hidden], .cap-busy[hidden], .cap-note[hidden], .cap-warn[hidden] { display:none; }
+  .cap-note { margin:0; font-size:13px; color:var(--muted); }
+  .cap-busy { display:flex; align-items:center; gap:10px; font-size:13px; }
+  .cap-busy progress { flex:1; height:10px; }
+  .cap-busy button { flex:none; }
+  a.btnlink { flex:1 1 auto; display:inline-flex; align-items:center; justify-content:center; padding:8px 10px; border-radius:7px;
+    border:1px solid var(--line); background:var(--card); color:var(--ink); font-size:14px; text-decoration:none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>GIF collection <small id="count"></small></h1>
+  <input id="q" type="search" placeholder="Search title or quote  ( / to focus, Enter copies the first link )" autocomplete="off">
+  <div class="bar">
+    <span id="offline" class="pill" hidden>Offline</span>
+    <span id="meter"></span>
+    <span id="updated" hidden></span>
+    <button id="saveall" class="switch" role="switch" aria-checked="false" hidden>Save all videos (incl. new ones): off</button>
+    <span id="ios" class="note" hidden>iPhone: tap Share &rarr; Add to Home Screen. Offline copies are kept only in the Home Screen app; a Safari tab can lose them after 7 days without a visit.</span>
+  </div>
+</header>
+<main id="grid"></main>
+<div id="empty" class="empty" hidden>No GIF matches.</div>
+<div id="menu" class="sheet" hidden>
+  <div class="sheet-in menu-in" role="dialog" aria-modal="true" aria-labelledby="menuTitle">
+    <div class="grab" aria-hidden="true"></div>
+    <div class="sheet-head"><b id="menuTitle">Share</b><span id="menuName"></span>
+      <button id="menuClose" type="button" aria-label="Close the share menu" title="Close">&#10005;</button></div>
+    <div id="menuList" class="mlist"></div>
+    <figure id="menuDrag" hidden><img draggable="true" alt=""><figcaption>Drag this GIF into another app or Finder. If the app takes only a link, use Download GIF.</figcaption></figure>
+    <p id="menuNote" class="cap-note" hidden></p>
+  </div>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="cap" class="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="capTitle">
+  <div class="sheet-in">
+    <div class="sheet-head"><b id="capTitle">Caption</b><span id="capName"></span>
+      <button id="capClose" type="button" aria-label="Close the caption maker" title="Close">&#10005;</button></div>
+    <div class="cap-view" id="capView"><canvas id="capCanvas" width="720" height="480" aria-label="Preview"></canvas>
+      <video id="capOut" controls playsinline hidden></video></div>
+    <div id="capEdit" class="cap-stage">
+      <textarea id="capText" rows="2" placeholder="Write a caption (emoji ok)" aria-label="Caption text"></textarea>
+      <div class="cap-row"><span class="cap-lbl">Style</span>
+        <div class="seg" data-k="style" role="group" aria-label="Caption style"><button type="button" data-v="bar" title="Caption bar: black condensed text on a white bar">Caption bar</button><button type="button" data-v="meme" title="Classic meme: white outlined capitals above and below the clip (on it only when there is no room)">Meme</button><button type="button" data-v="post" title="Post: clean text on a card, like a post on X">Post</button><button type="button" data-v="cine" title="Cinematic: the clip letterboxed on black, white text in the black space">Cinematic</button></div></div>
+      <div class="cap-row"><span class="cap-lbl">Shape</span>
+        <div class="seg" data-k="canvas" role="group" aria-label="Video shape"><button type="button" data-v="feed" title="Instagram feed 4:5">4:5</button><button type="button" data-v="story" title="Instagram Reels / Stories 9:16">9:16</button><button type="button" data-v="square" title="Square 1:1">1:1</button><button type="button" data-v="original" title="The clip's own shape, only the caption added">Original</button></div>
+        <span id="capDims"></span></div>
+      <div class="cap-row">
+        <div class="seg" data-k="pos" role="group" aria-label="Caption position"><button type="button" data-v="top">Top</button><button type="button" data-v="bottom">Bottom</button><button type="button" data-v="both" data-only="meme" title="The first line on top, the rest at the bottom">Both</button></div>
+        <div class="seg" data-k="theme" data-only="post" role="group" aria-label="Card colour"><button type="button" data-v="light">Light</button><button type="button" data-v="dark">Dark</button></div>
+        <div class="seg" data-k="align" data-only="post" role="group" aria-label="Text alignment"><button type="button" data-v="left">Left</button><button type="button" data-v="center">Center</button></div>
+        <label class="chk" data-only="post"><input type="checkbox" id="capRound" checked> Rounded</label>
+        <button type="button" id="capQuote" class="link">Use the quote</button>
+      </div>
+      <div class="cap-row"><label class="chk" id="capSubsRow"><input type="checkbox" id="capSubs"> Show the line as subtitles</label>
+        <span id="capSubsWhy"></span></div>
+      <p id="capHint" class="cap-hint" hidden role="status"><span>Too long for Meme: switch to Caption bar?</span>
+        <button type="button" id="capToBar" class="link">Use Caption bar</button></p>
+      <div id="capSrc" class="cap-src"></div>
+      <div class="trim cap-stage" id="capTrim">
+        <div class="chips" id="capPresets" role="group" aria-label="Part of the clip"><button type="button" data-p="scene">GIF scene</button><button type="button" data-p="line">Just the line</button><button type="button" data-p="whole">Whole clip</button></div>
+        <div class="cap-row" id="capPickRow"><span id="capPick" class="cap-note" role="status"></span>
+          <button type="button" id="capClear" class="link" title="Unpick every line (or long-press a line to start over there)">Clear</button></div>
+        <ol id="capLines" class="cap-lines" aria-label="The clip's lines: tap lines to add them to the video, tap inside the pick to trim it"></ol>
+        <div class="cap-row nudges" id="capNudges"><span class="cap-lbl">Start</span><button type="button" data-n="s" data-d="-0.5" aria-label="Start 0.5 s earlier">&minus;0.5 s</button><button type="button" data-n="s" data-d="0.5" aria-label="Start 0.5 s later">+0.5 s</button>
+          <span class="cap-lbl">End</span><button type="button" data-n="e" data-d="-0.5" aria-label="End 0.5 s earlier">&minus;0.5 s</button><button type="button" data-n="e" data-d="0.5" aria-label="End 0.5 s later">+0.5 s</button></div>
+        <div class="cap-row"><span id="capRange"></span>
+          <button type="button" id="capPlay" class="link">&#9654; Preview</button>
+          <button type="button" id="capAdv" class="link" aria-expanded="false" aria-controls="capTrack">Advanced</button></div>
+        <div class="track" id="capTrack" hidden><div class="sel"></div>
+          <button type="button" class="h" data-h="s" aria-label="Trim start"></button><button type="button" class="h" data-h="e" aria-label="Trim end"></button></div>
+      </div>
+      <p id="capWarn" class="cap-warn" hidden></p>
+      <label class="chk" id="capOpusRow" hidden><input type="checkbox" id="capOpus"> Keep the sound as Opus (fine for WhatsApp and Telegram; Instagram and X may refuse the file)</label>
+      <div class="btns"><button type="button" id="capMake" class="primary">Make video</button><span id="capEst" class="cap-est" role="status"></span></div>
+    </div>
+    <div id="capBusy" class="cap-busy" hidden><progress id="capProg" max="1" value="0"></progress><span id="capStep"></span>
+      <button type="button" id="capCancel">Cancel</button></div>
+    <div id="capDone" class="cap-stage" hidden>
+      <p id="capInfo" class="cap-note"></p>
+      <div class="btns"><button type="button" id="capShare" class="primary">Share</button>
+        <a id="capDl" class="btnlink" download="caption.mp4">Download</a>
+        <button type="button" id="capBack">Edit again</button></div>
+    </div>
+    <p id="capNote" class="cap-note" hidden></p>
+  </div>
+</div>
+<script src="/gifs/caption.js"></script>
+<script>
+const grid = document.getElementById("grid"), q = document.getElementById("q");
+const $ = id => document.getElementById(id);
+let gifs = [];
+const firstPublished = g => g.created || g.date || "";
+const ORDER = {
+  newest: (a, b) => firstPublished(b).localeCompare(firstPublished(a)) || (a.slug || "").localeCompare(b.slug || ""),
+};
+// Offline videos: Cache Storage "gifs-video", key /gifs/saved/<clip slug>.mp4 (gifs-sw.js answers Range requests there).
+const VIDEO = "gifs-video", saved = new Map();      // clip slug -> bytes
+const savedUrl = slug => `/gifs/saved/${slug}.mp4`;
+const subsUrl = slug => `/gifs/saved/${slug}.vtt`;   // a saved clip's WebVTT (caption maker subtitles, offline)
+const liteUrl = slug => `/v/lite/${slug}.mp4`;
+const hasCaches = "caches" in window;
+const mb = n => n >= 1e9 ? `${(n / 1e9).toFixed(1)} GB` : `${Math.max(1, Math.round(n / 1e6))} MB`;
+const fileSize = n => n < 1e5 ? `${Math.max(1, Math.round(n / 1e3))} KB` : n < 1e9 ? `${(n / 1e6).toFixed(1)} MB` : `${(n / 1e9).toFixed(1)} GB`;
+const sentFile = c => c.lite || c.full || null;
+const vres = f => `${Math.min(f.w, f.h)}p`;
+const facts = (...xs) => xs.filter(Boolean).join(" · ");
+const norm = s => (s || "").toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/['’`]/g, "");
+
+async function copyText(text) {            // call from the click, before fetching anything (Firefox/Safari activation)
+  try { await navigator.clipboard.writeText(text); return true; }
+  catch (e) {
+    const t = document.createElement("textarea"); t.value = text; t.setAttribute("readonly", ""); t.style.position = "fixed";
+    t.style.opacity = "0"; document.body.append(t); t.select();
+    let ok = false; try { ok = document.execCommand("copy"); } catch (x) {}
+    t.remove(); return ok;
+  }
+}
+let toastT = 0;
+function toast(text) {
+  const t = $("toast"); t.textContent = text; t.classList.add("on");
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("on"), 1800);
+}
+const short = u => (u || "").replace(/^https?:\/\//, "");
+
+const mmss = x => { const s = Math.round(x); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
+
+let playing = null;                         // the card whose video is shown
+
+const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement || null;
+const fsApi = () => { const d = document.documentElement; return !!(d.requestFullscreen || d.webkitRequestFullscreen); };
+function fullScreen(v) {
+  const req = v.requestFullscreen || v.webkitRequestFullscreen;
+  if (req) { try { const p = req.call(v, {navigationUI: "hide"}); if (p && p.catch) p.catch(() => {}); } catch (e) {} return; }
+  if (v.webkitEnterFullscreen && v.readyState >= 1) try { v.webkitEnterFullscreen(); } catch (e) {}
+}
+function leaveFullScreen() {
+  const x = document.exitFullscreen || document.webkitExitFullscreen;
+  if (fsEl() && x) { try { const p = x.call(document); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
+}
+let fsLocked = false;                       // we locked the orientation (unlock only what we locked)
+function fsChanged() {                      // also runs for the native controls' full-screen button
+  const v = fsEl(), o = screen.orientation;
+  if (v && v.tagName === "VIDEO" && o && o.lock) {
+    const wide = () => { if (fsEl() === v && v.videoWidth > v.videoHeight)
+      o.lock("landscape").then(() => { fsLocked = true; if (!fsEl()) { fsLocked = false; try { o.unlock(); } catch (e) {} } }, () => {}); };
+    if (v.videoWidth) wide(); else v.addEventListener("loadedmetadata", wide, {once: true});
+  } else if (!v && fsLocked) { fsLocked = false; try { o.unlock(); } catch (e) {} }
+}
+document.addEventListener("fullscreenchange", fsChanged);
+document.addEventListener("webkitfullscreenchange", fsChanged);
+
+function card(g) {
+  const el = document.createElement("article"); el.className = "card";
+  const c = g.clip && g.clip.url ? g.clip : null;
+  const local = () => c && saved.has(c.slug) && navigator.serviceWorker && navigator.serviceWorker.controller;
+  const canPlay = () => c && (navigator.onLine || local());
+  const media = document.createElement("div"); media.className = "media";
+  const img = document.createElement("img"); img.className = "pic"; img.loading = "lazy"; img.alt = g.title;
+  img.src = g.thumb;
+  img.onclick = () => { if (canPlay()) el.playClip(); else img.src = new URL(img.src).pathname.endsWith(".gif") ? g.thumb : g.gif; };   // (a refreshed picture has ?r=)
+  img.title = canPlay() ? "Tap to play the clip with sound" : "Tap to play the GIF";
+  // Hover plays the GIF with a real mouse only: a phone fires a fake hover before the tap, which undid the toggle.
+  el.onpointerenter = e => { if (e.pointerType === "mouse") img.src = g.gif; };
+  el.onpointerleave = e => { if (e.pointerType === "mouse") img.src = g.thumb; };
+  media.append(img);
+  if (canPlay()) {
+    const p = document.createElement("span"); p.className = "play"; p.setAttribute("aria-hidden", "true"); p.innerHTML = "&#9654;";
+    const f = document.createElement("button"); f.type = "button"; f.className = "fs"; f.title = "Play full screen";
+    f.setAttribute("aria-label", `Play “${g.title}” full screen`); f.innerHTML = ICON.full;
+    f.onclick = e => { e.stopPropagation(); el.playClip(true); };
+    media.append(p, f);
+  }
+  const body = document.createElement("div"); body.className = "body";
+  const t = document.createElement("div"); t.className = "title"; t.textContent = g.title;
+  const quote = document.createElement("div"); quote.className = "quote"; quote.textContent = g.quote ? `“${g.quote}”` : "";
+  const meta = document.createElement("div"); meta.className = "meta";
+  meta.textContent = [g.movie, g.date].filter(Boolean).join(" · ");
+  el.stopClip = () => {                      // back to the (moving) GIF
+    const v = media.querySelector("video"); if (!v) return;
+    if (fsEl() === v) leaveFullScreen();
+    v.onended = v.onerror = null; for (const s of v.children) s.onerror = null;
+    v.pause(); v.removeAttribute("src"); v.replaceChildren(); v.load(); v.replaceWith(img);
+    img.src = g.gif; media.classList.remove("playing");
+    const x = media.querySelector(".close"); if (x) x.remove();
+    if (playing === el) playing = null;
+  };
+  el.playClip = full => {                    // the clip, inline, in place of the GIF (full: and full screen)
+    const cur = media.querySelector("video");
+    if (cur) { cur.play().catch(() => {}); if (full) fullScreen(cur); return; }
+    if (playing && playing !== el) playing.stopClip();
+    playing = el;
+    const v = document.createElement("video"); v.className = "pic"; v.controls = true; v.playsInline = true;
+    v.preload = "auto"; v.poster = g.thumb; v.muted = false;
+    if (full && !fsApi()) {                  // iPhone: play() without playsinline opens the native player
+      v.playsInline = false; v.addEventListener("webkitendfullscreen", () => { v.playsInline = true; });
+    }
+    if (local()) v.src = savedUrl(c.slug);
+    else {                                   // the browser tries each source in turn (a missing light copy answers 403)
+      for (const u of [liteUrl(c.slug), `/v/${c.slug}.mp4`]) {
+        const s = document.createElement("source"); s.src = u; s.type = "video/mp4"; v.append(s);
+      }
+      v.lastChild.onerror = async () => {    // no /v/<slug>.mp4 either: the file named in /v/<slug>.json
+        try {
+          const info = await (await fetch(`/v/${c.slug}.json`, {cache: "no-cache"})).json();
+          if (!info.file || /[\/\\]/.test(info.file) || info.file[0] === "." || info.file === `${c.slug}.mp4`) throw 0;
+          v.replaceChildren(); v.src = `/v/${encodeURIComponent(info.file)}`; v.play().catch(() => {});
+        } catch (e) { el.stopClip(); }
+      };
+    }
+    v.onended = () => el.stopClip();
+    v.onerror = () => { if (v.getAttribute("src")) el.stopClip(); };
+    const x = document.createElement("button"); x.className = "close"; x.type = "button";
+    x.setAttribute("aria-label", "Close the clip"); x.title = "Back to the GIF"; x.innerHTML = "&#10005;";
+    x.onclick = () => el.stopClip();
+    img.replaceWith(v); media.append(x); media.classList.add("playing");
+    v.play().catch(() => {});               // inside the tap: allowed with sound
+    if (full) fullScreen(v);                 // same tap (user activation)
+  };
+  const foot = document.createElement("div"); foot.className = "foot";
+  const info = document.createElement("div"); info.className = "info";
+  const file = c ? sentFile(c) : g.gif_file, l = document.createElement("span");
+  l.textContent = c ? facts(c.length && `Clip ${mmss(c.length)}`, file && fileSize(file.bytes)) : file ? `GIF ${fileSize(file.bytes)}` : "";
+  if (file) l.title = c ? `Send video sends ${vres(file)}, ${fileSize(file.bytes)}` : `${file.w}×${file.h} GIF, ${fileSize(file.bytes)}`;
+  if (l.textContent) info.append(l);
+  if (c) {
+    const sm = document.createElement("span"); sm.className = "smark"; sm.hidden = true; info.append(sm);
+    el.dataset.clip = c.slug;
+  }
+  const sh = document.createElement("button"); sh.type = "button"; sh.className = "share primary";
+  sh.setAttribute("aria-haspopup", "dialog"); sh.setAttribute("aria-expanded", "false");
+  sh.setAttribute("aria-label", `Share “${g.title}”`);
+  sh.innerHTML = `${ICON.share}<span>Share</span>`;
+  sh.onclick = () => openMenu(g, sh);
+  foot.append(info, sh);
+  body.append(t, quote, meta, foot); el.append(media, body);
+  el.dataset.link = g.link;
+  if (c) paint(c.slug, el);
+  return el;
+}
+
+async function gifFile(g) {
+  const r = (hasCaches && await caches.match(g.gif, {ignoreVary: true})) || await fetch(g.gif);
+  if (!r.ok) throw new Error(r.status);
+  return new File([await r.blob()], `${g.slug}.gif`, {type: "image/gif"});
+}
+
+// Saving: one clip at a time, in 2 MB Range requests with retries, so a slow or flaky link (a hotel, a train) never
+// loses a save. Each finished piece is kept in the "gifs-video-part" cache, so a save that stops (network change,
+// app closed) resumes where it stopped. The saved copy is written once, complete; until then an older copy stays.
+// The same path updates saved clips that were re-cut on the server (same URL, new Last-Modified or size), and swaps a
+// saved full copy for the light offline copy (/v/lite/<slug>.mp4) once the server has one.
+const PART = "gifs-video-part", META = "gifs-meta", CHECKS = "/gifs/meta/video-checks.json", CHUNK = 2 << 20;
+const VERS = "/gifs/meta/video-versions.json";
+const clipOf = slug => (gifs.find(g => g.clip && g.clip.slug === slug) || {}).clip || {};
+const clipVer = slug => clipOf(slug).v || "";
+const SETTINGS = "/gifs/meta/settings.json";   // {saveAll}: on this device, in Cache Storage (the worker can read it)
+let saveAll = false;
+const jobs = new Map(), queue = [];         // slug -> {state: queued|saving|error, pct, msg, update}
+let running = false, updatedN = 0, lighterN = 0, freed = 0, mediaN = 0;
+const RELOADED = (() => { try { return (performance.getEntriesByType("navigation")[0] || {}).type === "reload"; } catch (e) { return false; } })();
+const partUrl = (slug, k) => `/gifs/part/${slug}/${k}`;
+const pause = ms => new Promise(r => setTimeout(r, ms));
+
+// The save state of a clip: the "Save offline" switch of the open Share menu and the small mark on its cards.
+function paint(slug, only) {
+  const j = jobs.get(slug), n = saved.get(slug), err = !!j && j.state === "error", keep = sentFile(clipOf(slug));
+  for (const s of only ? [] : document.querySelectorAll(`#menu .save[data-slug="${slug}"]`)) {
+    s.setAttribute("aria-checked", String(!!n || (!!j && !err)));
+    s.classList.toggle("err", err);
+    const off = !navigator.onLine && !n && !j;
+    setItem(s, n && !j ? "Saved offline" : "Save offline",
+      !j ? (n ? `On this device · ${fileSize(n)} · tap to remove` : off ? "Offline: needs a connection"
+        : keep ? `Keep ${vres(keep)} on this device · ${fileSize(keep.bytes)}` : "Keep the light copy on this device")
+      : j.state === "queued" ? (j.update ? "Update queued" : "Queued · tap to cancel")
+      : j.state === "saving" ? `${j.update ? "Updating" : "Saving"} ${j.pct || 0}% · tap to stop`
+      : `${j.msg} · tap to retry`, off);
+  }
+  for (const card of only ? [only] : document.querySelectorAll(`.card[data-clip="${slug}"]`)) {
+    card.classList.toggle("saved", !!n);
+    const m = card.querySelector(".smark"); if (!m) continue;
+    m.textContent = !j ? (n ? "✓ Saved offline" : "") : j.state === "queued" ? "Save queued"
+      : j.state === "saving" ? `${j.update ? "Updating" : "Saving"} ${j.pct || 0}%` : "Save failed";
+    m.hidden = !m.textContent; m.classList.toggle("err", err);
+  }
+  if (!only && menu && menu.c && menu.c.slug === slug) paintMenu();
+}
+
+function saveVideo(slug, update = false, auto = false) {
+  persist();
+  const old = jobs.get(slug);
+  if (old && old.state !== "error") { if (!auto) old.auto = false; return pump(); }   // already queued or saving
+  jobs.set(slug, {slug, state: "queued", update: update || saved.has(slug), auto});
+  if (!queue.includes(slug)) queue.push(slug);
+  paint(slug); return pump();
+}
+
+async function pump() {                     // the single download loop
+  if (running) return; running = true;
+  try {
+    while (queue.length && navigator.onLine) {
+      const slug = queue.shift(), j = jobs.get(slug);
+      if (!j) continue;                     // cancelled while queued
+      j.state = "saving"; j.pct = 0; paint(slug);
+      try {
+        for (let t = 0; ; t++) {            // a file re-cut during the save: start over (twice at most)
+          try { await download(slug, j); break; } catch (e) { if (!e.changed || t >= 2) throw e; }
+        }
+        if (jobs.get(slug) === j) {
+          jobs.delete(slug);
+          if (j.lighter != null) { lighterN++; freed += j.lighter; note(); } else if (j.update) { updatedN++; note(); }
+        }
+      } catch (e) {
+        if (jobs.get(slug) === j) Object.assign(j, {state: "error", msg: String(e.message || e)});
+      }
+      paint(slug); meter();
+    }
+  } finally { running = false; }
+}
+
+function cancelVideo(slug) {               // stop and forget the pieces (else the next open resumes it)
+  const j = jobs.get(slug); if (!j) return;
+  j.cancel = true; if (j.ctl) j.ctl.abort();
+  const i = queue.indexOf(slug); if (i >= 0) queue.splice(i, 1);
+  jobs.delete(slug); paint(slug); meter();
+  dropParts(slug).catch(() => {});
+}
+
+async function download(slug, j) {
+  const ver = clipVer(slug);               // the version this save is for (recorded once the copy is complete)
+  let src = liteUrl(slug), head = await fetchRetry(src, {method: "HEAD", cache: "no-store"}, j);
+  if (!head.ok) {                           // no light copy (a missing file answers 401/403, not 404): the full MP4
+    const jr = await fetchRetry(`/v/${slug}.json`, {cache: "no-cache"}, j);
+    if (!jr.ok) throw new Error(`Server says ${jr.status}`);
+    const info = await jr.json();
+    if (!info.file || /[\/\\]/.test(info.file) || info.file[0] === ".") throw new Error("No video file");
+    src = `/v/${encodeURIComponent(info.file)}`;
+    head = await fetchRetry(src, {method: "HEAD", cache: "no-store"}, j);
+    if (!head.ok) throw new Error(`Server says ${head.status}`);
+  }
+  const lm = head.headers.get("last-modified") || "", size = Number(head.headers.get("content-length"));
+  const type = head.headers.get("content-type") || "video/mp4";
+  if (!size) throw new Error("Unknown size");
+  const part = await caches.open(PART);
+  let m = null;
+  try { const r = await part.match(partUrl(slug, "meta")); if (r) m = await r.json(); } catch (e) {}
+  if (!m || m.src !== src || m.lm !== lm || m.size !== size || m.chunk !== CHUNK) {   // new file: drop old pieces
+    await dropParts(slug);
+    m = {src, lm, size, type, chunk: CHUNK, auto: !!j.auto};
+    await part.put(partUrl(slug, "meta"), new Response(JSON.stringify(m)));
+  }
+  const mine = `/gifs/part/${slug}/`, n = Math.ceil(size / CHUNK);
+  const have = new Set((await part.keys()).filter(r => r.url.includes(mine)).map(r => r.url.split("/").pop()));
+  let done = 0;
+  for (let i = 0; i < n; i++) {
+    const start = i * CHUNK, end = Math.min(size, start + CHUNK) - 1;
+    if (have.has(String(i))) { done += end - start + 1; continue; }
+    const blob = await getRange(src, start, end, size, lm, j, got => { j.pct = Math.floor(100 * (done + got) / size); paint(slug); });
+    await part.put(partUrl(slug, i), new Response(blob));
+    done += blob.size;
+  }
+  const pieces = [];
+  for (let i = 0; i < n; i++) {
+    const r = await part.match(partUrl(slug, i)); if (!r) throw new Error("Piece lost, retry");
+    pieces.push(await r.blob());
+  }
+  const whole = new Blob(pieces, {type: m.type});
+  if (j.cancel) throw new Error("Stopped");
+  if (whole.size !== size) { await dropParts(slug); throw new Error("Bad size, retry"); }
+  const video = await caches.open(VIDEO), old = await video.match(savedUrl(slug));   // replaced only now, complete
+  if (old && src === liteUrl(slug) && old.headers.get("x-gifs-source") !== src) {     // a full copy swapped for the light one
+    j.lighter = Math.max(0, (Number(old.headers.get("content-length")) || 0) - size);
+  }
+  await video.put(savedUrl(slug), new Response(whole, {headers: {
+    "Content-Type": m.type, "Content-Length": String(size), "Last-Modified": lm, "X-Gifs-Source": src}}));
+  await dropParts(slug);
+  saved.set(slug, size);
+  await saveSubs(slug).catch(() => {});
+  await setCheck(slug, Date.now());
+  await setVer(slug, ver);
+}
+
+// The clip's dialogue (/v/<slug>.vtt) next to the saved MP4, for subtitles in the caption maker offline.
+async function putSubs(slug, txt) {
+  await (await caches.open(VIDEO)).put(subsUrl(slug), new Response(txt, {headers: {"Content-Type": "text/vtt; charset=utf-8"}}));
+}
+async function fetchSubs(slug) {
+  const r = await fetch(`/v/${slug}.vtt`, {cache: "no-cache"}); if (!r.ok) return null;
+  const t = await r.text(); return /^\uFEFF?WEBVTT/.test(t) ? t : null;
+}
+async function saveSubs(slug) { const t = await fetchSubs(slug); if (t) await putSubs(slug, t); return !!t; }
+
+// One byte range, retried with back-off. If-Range: a file re-cut mid-save answers 200, and the save starts over.
+async function getRange(src, start, end, size, lm, j, onBytes) {
+  for (let a = 0; ; a++) {
+    if (j.cancel) throw new Error("Stopped");
+    const ctl = j.ctl = new AbortController();
+    let idle = setTimeout(() => ctl.abort(), 30000);   // no byte for 30 s: a dead connection
+    try {
+      const r = await fetch(src, {cache: "no-store", signal: ctl.signal,
+                                  headers: Object.assign({Range: `bytes=${start}-${end}`}, lm ? {"If-Range": lm} : {})});
+      if (r.status === 200 || r.status === 412 || r.status === 416 ||
+          (r.status === 206 && r.headers.get("content-range") !== `bytes ${start}-${end}/${size}`)) {
+        ctl.abort(); await dropParts(j.slug);
+        throw Object.assign(new Error("Changed on the server, retry"), {fatal: true, changed: true});
+      }
+      if (r.status !== 206) throw new Error(`Server says ${r.status}`);
+      const rd = r.body.getReader(), bufs = []; let got = 0;
+      for (;;) {
+        const {done, value} = await rd.read(); if (done) break;
+        bufs.push(value); got += value.length; onBytes(got);
+        clearTimeout(idle); idle = setTimeout(() => ctl.abort(), 30000);
+      }
+      if (got !== end - start + 1) throw new Error("Cut off");
+      return new Blob(bufs);
+    } catch (e) {
+      if (j.cancel) throw new Error("Stopped");
+      if (e.fatal) throw e;
+      if (a >= 5) throw new Error(navigator.onLine ? "Connection keeps dropping" : "Offline");
+      await pause(Math.min(30000, 1000 * 2 ** a));
+    } finally { clearTimeout(idle); }
+  }
+}
+
+async function fetchRetry(url, opt, j) {
+  for (let a = 0; ; a++) {
+    try { const r = await fetch(url, opt); if (r.status < 500) return r; if (a >= 3) return r; }
+    catch (e) { if (a >= 3 || j.cancel) throw new Error(navigator.onLine ? "No connection to the server" : "Offline"); }
+    await pause(1000 * 2 ** a);
+  }
+}
+
+async function dropParts(slug) {
+  const part = await caches.open(PART);
+  for (const r of await part.keys()) if (r.url.includes(`/gifs/part/${slug}/`)) await part.delete(r);
+}
+
+async function removeVideo(slug) {
+  cancelVideo(slug); await dropParts(slug);
+  const video = await caches.open(VIDEO); await video.delete(savedUrl(slug)); await video.delete(subsUrl(slug));
+  saved.delete(slug); paint(slug); meter();
+}
+
+async function loadSaved() {
+  if (!hasCaches) return;
+  const cache = await caches.open(VIDEO);
+  for (const r of await cache.keys()) {
+    const m = /\/gifs\/saved\/([a-z0-9-]+)\.mp4$/.exec(r.url); if (!m) continue;
+    const hit = await cache.match(r); saved.set(m[1], Number(hit && hit.headers.get("content-length")) || 1);
+  }
+}
+
+async function checks() { try { const r = await (await caches.open(META)).match(CHECKS); return r ? await r.json() : {}; } catch (e) { return {}; } }
+async function setCheck(slug, t) {
+  const c = await checks(); c[slug] = t;
+  await (await caches.open(META)).put(CHECKS, new Response(JSON.stringify(c), {headers: {"Content-Type": "application/json"}}));
+}
+async function versions() { try { const r = await (await caches.open(META)).match(VERS); return r ? await r.json() : {}; } catch (e) { return {}; } }
+async function setVer(slug, v) {
+  const c = await versions(); if (v) c[slug] = v; else delete c[slug];
+  await (await caches.open(META)).put(VERS, new Response(JSON.stringify(c), {headers: {"Content-Type": "application/json"}}));
+}
+async function recheck(force = false) {     // force (a reload): HEAD every saved clip now, no hourly wait
+  if (!hasCaches || !navigator.onLine) return;
+  const part = await caches.open(PART), slugs = new Set(gifs.map(g => g.clip && g.clip.slug).filter(Boolean));
+  for (const r of await part.keys()) {        // saves that stopped half-way: carry on (if the switch still wants them)
+    const m = /\/gifs\/part\/([a-z0-9-]+)\/meta$/.exec(r.url);
+    if (!m || !slugs.has(m[1]) || jobs.has(m[1])) continue;
+    let auto = false; try { auto = !!(await (await part.match(r)).json()).auto; } catch (e) {}
+    if (auto && !saveAll && !saved.has(m[1])) { dropParts(m[1]); continue; }
+    saveVideo(m[1], false, auto);
+  }
+  if (saveAll) for (const slug of slugs) if (!saved.has(slug) && !jobs.has(slug)) saveVideo(slug, false, true);
+  const video = await caches.open(VIDEO), c = await checks(), vs = await versions(), now = Date.now();
+  for (const slug of [...saved.keys()]) {
+    if (jobs.has(slug)) continue;
+    const hit = await video.match(savedUrl(slug)); if (!hit) continue;
+    const src = hit.headers.get("x-gifs-source") || `/v/${slug}.mp4`;
+    if (src !== liteUrl(slug)) {               // a full copy (saved before the light ones): swap it on this open
+      let h;
+      try { h = await fetch(liteUrl(slug), {method: "HEAD", cache: "no-store"}); } catch (e) { return; }
+      if (h.ok) { saveVideo(slug, true); continue; }
+    }
+    const want = clipVer(slug);
+    if (want && vs[slug] && want !== vs[slug]) { saveVideo(slug, true); continue; }   // re-cut: save it again now
+    const unversioned = want && !vs[slug];     // saved before versions: check it now, not in an hour
+    if (!force && !unversioned && now - (c[slug] || 0) < 3600e3) continue;
+    let head;
+    try { head = await fetch(src, {method: "HEAD", cache: "no-store"}); } catch (e) { return; }
+    await setCheck(slug, now);
+    if (!head.ok) continue;                    // gone: gifs.json decides when the saved copy goes
+    const lm = head.headers.get("last-modified"), len = head.headers.get("content-length");
+    if ((lm || len) && (lm !== hit.headers.get("last-modified") || len !== hit.headers.get("content-length"))) saveVideo(slug, true);
+    else if (unversioned) await setVer(slug, want);   // same file: it is at this version
+  }
+}
+
+// A reload: ask the worker to re-validate every cached GIF and thumb; swap the pictures that changed.
+function refreshMedia() {
+  const sw = navigator.serviceWorker && navigator.serviceWorker.controller;
+  if (!sw || !navigator.onLine) return;
+  navigator.serviceWorker.addEventListener("message", ev => {
+    const d = ev.data || {}; if (d.type !== "refreshed" || !d.changed || !d.changed.length) return;
+    const ch = new Set(d.changed);
+    for (const img of document.querySelectorAll("img")) {
+      let p; try { p = new URL(img.src, location.href).pathname; } catch (e) { continue; }
+      if (ch.has(p)) img.src = `${p}?r=${Date.now()}`;          // the worker answers by path: the new copy
+    }
+    mediaN += d.changed.filter(p => p.endsWith(".gif")).length; note();
+  }, {once: true});
+  sw.postMessage({type: "refresh"});
+}
+
+function note() {
+  const u = $("updated"), s = n => n === 1 ? "" : "s"; u.hidden = !updatedN && !lighterN && !mediaN;
+  u.textContent = [lighterN && `Swapped ${lighterN} saved clip${s(lighterN)} for lighter copies (${mb(freed)} freed)`,
+                   updatedN && `Updated ${updatedN} saved clip${s(updatedN)} to the latest cut`,
+                   mediaN && `Updated ${mediaN} GIF${s(mediaN)}`].filter(Boolean).join(" · ");
+}
+
+let asked = false;
+function persist() {                       // Android/Chrome: keep the offline copies under storage pressure
+  if (asked || !navigator.storage || !navigator.storage.persist) return; asked = true;
+  navigator.storage.persist().then(meter, () => {});
+}
+
+async function meter() {
+  const clips = gifs.filter(g => g.clip && g.clip.slug);
+  const left = [...new Map(clips.map(g => [g.clip.slug, g.clip])).values()].filter(c => !saved.has(c.slug) && !jobs.has(c.slug));
+  const all = $("saveall"), rest = left.reduce((n, c) => n + ((sentFile(c) || {}).bytes || 0), 0);
+  all.hidden = !hasCaches || !clips.length;
+  all.setAttribute("aria-checked", String(saveAll));
+  all.textContent = `Save all videos (incl. new ones): ${saveAll ? "on" : "off"}` +
+    (saveAll && left.length ? ` · ${left.length} to go` + (rest ? ` (${fileSize(rest)})` : "") : !saveAll && rest ? ` · ${fileSize(rest)}` : "");
+  all.title = rest ? `The videos not saved yet: about ${fileSize(rest)} to download` : "";
+  if (!navigator.storage || !navigator.storage.estimate) return;
+  const e = await navigator.storage.estimate(), kept = navigator.storage.persisted && await navigator.storage.persisted();
+  $("meter").textContent = `Offline: ${mb(e.usage || 0)} used` + (e.quota ? ` of ${mb(e.quota)}` : "") +
+    ` · ${saved.size} of ${clips.length} videos saved` + (saved.size ? ` (${mb([...saved.values()].reduce((a, b) => a + b, 0))})` : "") +
+    (kept ? " · kept" : "");
+}
+
+// The switch: on = every clip, new ones too, is saved on each online open (queued, one at a time). Off stops the
+// saves it started that are not finished; saved copies and per-card saves stay.
+$("saveall").onclick = async () => {
+  saveAll = !saveAll;
+  try { await (await caches.open(META)).put(SETTINGS, new Response(JSON.stringify({saveAll}), {headers: {"Content-Type": "application/json"}})); } catch (e) {}
+  if (saveAll) recheck().catch(() => {});
+  else for (const [slug, j] of [...jobs]) if (j.auto && !j.update) cancelVideo(slug);
+  meter();
+};
+async function loadSettings() {
+  if (!hasCaches) return;
+  try { const r = await (await caches.open(META)).match(SETTINGS); if (r) saveAll = !!(await r.json()).saveAll; } catch (e) {}
+}
+
+function online() {
+  $("offline").hidden = navigator.onLine; render(); meter();
+  if (navigator.onLine) { for (const [slug, j] of [...jobs]) if (j.state === "error") saveVideo(slug, j.update, j.auto); pump(); }
+}
+addEventListener("online", online); addEventListener("offline", online);
+const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+$("ios").hidden = !(ios && !standalone);
+if (standalone) persist();
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("/gifs/sw.js", {scope: "/gifs/"}).catch(() => {});
+
+const svgI = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const ICON = {
+  share: svgI('<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/>'),
+  full: svgI('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'),
+  video: svgI('<rect x="2" y="6" width="14" height="12" rx="2"/><path d="M22 8l-6 4 6 4z"/>'),
+  gif: "GIF",
+  caption: svgI('<path d="M4 7V4h16v3M9 20h6M12 4v16"/>'),
+  link: svgI('<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>'),
+  page: svgI('<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6M10 14L21 3"/>'),
+  save: svgI('<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5M12 15V3"/>'),
+};
+let menu = null;                             // {g, c, btn, files: {video, gif}, vid: {state, pct, file, ctl, msg}, gif: {p, file, err}}
+const canSend = (type, name) => { try { return !!(navigator.share && navigator.canShare && navigator.canShare({files: [new File(["x"], name, {type})]})); } catch (e) { return false; } };
+const popMode = () => innerWidth >= 700 && !matchMedia("(pointer: coarse)").matches;   // a wide screen, no touch-first pointer
+
+// The history entry of an open sheet (menu or caption maker): the Android back button closes the sheet, not the app.
+let sheet = null, popSkip = 0;
+function sheetOpened(name, close) {
+  const st = {gifsSheet: name};
+  if (history.state && history.state.gifsSheet) history.replaceState(st, ""); else history.pushState(st, "");
+  sheet = {name, close};
+}
+function sheetClosed(name) {
+  if (!sheet || sheet.name !== name) return;
+  sheet = null;
+  if (history.state && history.state.gifsSheet === name) { popSkip++; history.back(); }
+}
+addEventListener("popstate", () => {
+  if (popSkip) { popSkip--; return; }
+  const s = sheet; sheet = null; if (s) s.close();
+});
+
+function setItem(b, label, sub, off) {
+  b.querySelector("b").textContent = label; b.querySelector("small").textContent = sub || "";
+  b.setAttribute("aria-disabled", String(!!off));
+  if (b.tagName === "A") { if (off) b.removeAttribute("href"); else b.href = b.dataset.href; }
+}
+function mItem(act, icon, href) {
+  const b = document.createElement(href ? "a" : "button"); b.className = "mi"; b.dataset.act = act;
+  if (href) { b.dataset.href = b.href = href; b.target = "_blank"; b.rel = "noopener"; b.tabIndex = 0; } else b.type = "button";
+  b.innerHTML = `<span class="ic">${icon}</span><span class="tx"><b></b><small></small></span>`;
+  return b;
+}
+
+function openMenu(g, btn) {
+  if (menu) closeMenu(true);
+  const c = g.clip && g.clip.url ? g.clip : null;
+  const m = menu = {g, c, btn, vid: {}, gif: {},
+    files: {video: canSend("video/mp4", "x.mp4"), gif: canSend("image/gif", "x.gif")}};
+  const L = $("menuList"), sep = () => { const d = document.createElement("div"); d.className = "msep"; return d; };
+  const items = [];
+  if (c) items.push(mItem("video", ICON.video));
+  items.push(mItem("gif", ICON.gif));
+  if (capOK) items.push(mItem("caption", ICON.caption));
+  items.push(sep());
+  if (c) items.push(mItem("copy-video", ICON.link));
+  items.push(mItem("copy-gif", ICON.link));
+  if (c) items.push(mItem("page", ICON.page, c.url));
+  if (c && hasCaches) {
+    const s = mItem("save", ICON.save); s.classList.add("save"); s.dataset.slug = c.slug; s.setAttribute("role", "switch");
+    s.insertAdjacentHTML("beforeend", '<span class="tog" aria-hidden="true"></span>'); items.push(sep(), s);
+  }
+  L.replaceChildren(...items);
+  const drag = $("menuDrag"), image = drag.querySelector("img");
+  drag.hidden = m.files.gif;
+  if (!drag.hidden) { image.src = g.gif; image.alt = g.title; } else image.removeAttribute("src");
+  $("menuName").textContent = g.title;
+  m.gif.p = gifFile(g).then(f => { m.gif.file = f; if (menu === m) paintMenu(); return f; },
+                            e => { m.gif.err = String(e.message || e); if (menu === m) paintMenu(); throw e; });
+  m.gif.p.catch(() => {});
+  paintMenu(); if (c) paint(c.slug);
+  const box = $("menu"); box.hidden = false; placeMenu();
+  if (!box.classList.contains("pop")) document.body.classList.add("noscroll");
+  btn.setAttribute("aria-expanded", "true");
+  sheetOpened("menu", () => closeMenu());
+  const first = L.querySelector('.mi:not([aria-disabled="true"])'); if (first) first.focus({preventScroll: true});
+}
+
+function placeMenu() {
+  if (!menu) return;
+  const box = $("menu"), inn = box.firstElementChild, pop = popMode();
+  box.classList.toggle("pop", pop);
+  if (!pop) { inn.style.left = inn.style.top = ""; return; }
+  const r = menu.btn.getBoundingClientRect(), w = inn.offsetWidth, h = inn.offsetHeight;
+  const clampX = x => Math.max(8, Math.min(innerWidth - w - 8, x)), clampY = y => Math.max(8, Math.min(innerHeight - h - 8, y));
+  let left = clampX(r.right - w), top;
+  if (r.bottom + 6 + h <= innerHeight - 8) top = r.bottom + 6;                 // below the button
+  else if (r.top - 6 - h >= 8) top = r.top - 6 - h;                            // above it
+  else {                                                                       // beside it, never over it
+    top = clampY(r.top + r.height / 2 - h / 2);
+    left = r.left - 8 - w >= 8 ? r.left - 8 - w : clampX(r.right + 8);
+  }
+  inn.style.left = `${left}px`; inn.style.top = `${top}px`;
+}
+addEventListener("resize", placeMenu);
+addEventListener("scroll", () => { if (menu && popMode()) placeMenu(); }, {passive: true});
+
+function paintMenu() {
+  if (!menu) return;
+  const {g, c, vid, gif, files} = menu, on = navigator.onLine, L = $("menuList");
+  const it = a => L.querySelector(`[data-act="${a}"]`);
+  if (c) {
+    const local = saved.has(c.slug), verb = files.video ? "Send video" : "Download video", b = it("video"), f = sentFile(c);
+    b.classList.toggle("err", vid.state === "error");
+    if (vid.state === "loading") setItem(b, `Getting the video… ${vid.pct != null ? vid.pct + "%" : ""}`, "Tap to stop");
+    else if (vid.state === "ready") setItem(b, verb, `Ready · ${fileSize(vid.file.size)} · tap to ${files.video ? "send" : "download"}`);
+    else if (vid.state === "error") setItem(b, verb, `${vid.msg}. Tap to retry`, !local && !on);
+    else if (local) setItem(b, verb, `MP4 · saved on this device · ${fileSize(saved.get(c.slug))}`);
+    else if (on) setItem(b, verb, facts("MP4", f && vres(f), f ? fileSize(f.bytes) : "downloads first", c.length && mmss(c.length)));
+    else setItem(b, verb, "Offline: not saved on this device", true);
+    setItem(it("copy-video"), "Copy video link", facts(c.full && `Full ${vres(c.full)}`, c.full && fileSize(c.full.bytes), short(c.link)));
+    setItem(it("page"), "Open player page", on ? "Transcript and full video" : "Offline: needs a connection", !on);
+  }
+  const gb = it("gif"); gb.classList.toggle("err", !!gif.err);
+  const gf = g.gif_file, gBytes = gif.file ? gif.file.size : gf && gf.bytes;
+  setItem(gb, files.gif ? "Send GIF" : "Download GIF", gif.err ? `Did not load (${gif.err})`
+    : facts("GIF", gf && `${gf.w}×${gf.h}`, gBytes && fileSize(gBytes), gf && gf.s && mmss(gf.s)));
+  if (capOK) setItem(it("caption"), "Caption & send…",
+    c && (on || saved.has(c.slug)) ? "Add a caption, make an MP4 with sound" : c ? "Offline: from the GIF (clip not saved)" : "Add a caption, make an MP4");
+  setItem(it("copy-gif"), "Copy GIF link", facts(gf && `GIF ${fileSize(gf.bytes)}`, short(g.link)));
+  const why = menu.downloaded || (c && !files.video) || !files.gif;
+  $("menuNote").hidden = !why;
+  $("menuNote").textContent = why ? (menu.downloaded ? `Download started: ${menu.downloaded}. ` : "To send a file, download it first. ") +
+    "Drag it from Downloads into Messages or another app. If your browser asks where to save it, use that folder instead." : "";
+}
+
+function closeMenu(handoff) {               // handoff: another sheet takes over the menu's history entry
+  const m = menu; if (!m) return; menu = null;
+  if (m.vid.ctl) m.vid.ctl.abort();
+  $("menu").hidden = true; document.body.classList.remove("noscroll");
+  const btn = m.btn.isConnected ? m.btn : [...grid.querySelectorAll(".card")].find(x => x.dataset.link === m.g.link);
+  const sb = btn && (btn.classList.contains("share") ? btn : btn.querySelector(".share"));
+  if (sb) sb.setAttribute("aria-expanded", "false");
+  if (handoff) { if (sheet && sheet.name === "menu") sheet = null; return sb; }
+  sheetClosed("menu");
+  if (sb) sb.focus({preventScroll: true});
+}
+
+async function deliver(file, viaShare) {    // the share sheet, else a download; "sent", "again", "cancelled", ...
+  const m = menu;
+  if (viaShare && navigator.canShare({files: [file]})) {
+    try { await navigator.share({files: [file]}); if (menu === m) closeMenu(); return "sent"; }
+    catch (e) {
+      if (e.name === "AbortError") return "cancelled";              // the share sheet was closed: stay in the menu
+      if (e.name === "NotAllowedError") return "again";             // the tap's permission ran out while the file loaded
+      $("menuNote").textContent = `Sending did not work (${e.message || e.name}). Copy a link instead.`; $("menuNote").hidden = false;
+      return "error";
+    }
+  }
+  const a = document.createElement("a"), u = URL.createObjectURL(file);
+  a.href = u; a.download = file.name; document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(u), 60000);
+  toast(`Downloading ${file.name}`);
+  if (m && menu === m) { m.downloaded = file.name; paintMenu(); placeMenu(); }
+  return "downloaded";
+}
+
+async function videoFile(c, onPct, signal) { // the saved copy, else the light copy, else the full MP4, as a File
+  const name = `${c.slug}.mp4`;
+  if (saved.has(c.slug) && hasCaches) {
+    const r = await (await caches.open(VIDEO)).match(savedUrl(c.slug));
+    if (r) return new File([await r.blob()], name, {type: "video/mp4"});
+  }
+  if (!navigator.onLine) throw new Error("Offline, and not saved on this device");
+  let r = null;
+  for (const u of [liteUrl(c.slug), `/v/${c.slug}.mp4`]) {   // a missing light copy answers 401/403
+    try { const x = await fetch(u, {signal}); if (x.ok) { r = x; break; } } catch (e) { if (signal.aborted) throw e; }
+  }
+  if (!r) {
+    const info = await (await fetch(`/v/${c.slug}.json`, {cache: "no-cache", signal})).json();
+    if (!info.file || /[\/\\]/.test(info.file) || info.file[0] === ".") throw new Error("No video file");
+    r = await fetch(`/v/${encodeURIComponent(info.file)}`, {signal});
+    if (!r.ok) throw new Error(`Server says ${r.status}`);
+  }
+  const total = Number(r.headers.get("content-length")) || 0;
+  if (!r.body || !r.body.getReader) return new File([await r.blob()], name, {type: "video/mp4"});
+  const rd = r.body.getReader(), parts = []; let n = 0;
+  for (;;) {
+    const {done, value} = await rd.read(); if (done) break;
+    parts.push(value); n += value.length; onPct(total ? Math.min(99, Math.floor(100 * n / total)) : null);
+  }
+  if (total && n !== total) throw new Error("Cut off");
+  return new File(parts, name, {type: "video/mp4"});
+}
+
+async function sendVideo() {
+  const m = menu, v = m.vid;
+  if (v.state === "loading") { v.ctl.abort(); Object.assign(v, {state: null, pct: null}); paintMenu(); return; }
+  if (!v.file) {
+    const t0 = Date.now();
+    Object.assign(v, {state: "loading", pct: null, ctl: new AbortController()}); paintMenu();
+    try { v.file = await videoFile(m.c, p => { v.pct = p; if (menu === m) paintMenu(); }, v.ctl.signal); }
+    catch (e) {
+      if (v.ctl.signal.aborted) return;
+      Object.assign(v, {state: "error", msg: String(e.message || e).replace(/\.$/, "")}); if (menu === m) paintMenu(); return;
+    }
+    v.state = "ready"; if (menu !== m) return; paintMenu();
+    const fresh = navigator.userActivation ? navigator.userActivation.isActive : Date.now() - t0 < 4000;
+    if (!fresh && m.files.video) return;    // the item now says "Ready · tap to send"
+  }
+  if ((await deliver(v.file, m.files.video)) === "again" && menu === m) { v.state = "ready"; paintMenu(); }
+}
+
+async function sendGif() {
+  const m = menu, gf = m.gif;
+  let f;
+  try { f = gf.file || await gf.p; } catch (e) { return; }  // the item shows the error
+  if (menu !== m) return;
+  const r = await deliver(f, m.files.gif);
+  if (r === "again" && menu === m) { setItem($("menuList").querySelector('[data-act="gif"]'), "Send GIF", "Ready · tap to send"); }
+}
+
+$("menuList").addEventListener("click", ev => {
+  const b = ev.target.closest(".mi"); if (!b || !menu) return;
+  if (b.getAttribute("aria-disabled") === "true") { ev.preventDefault(); return; }
+  const {g, c} = menu;
+  const copyLink = async (u, what) => {
+    const ok = await copyText(u);
+    if (ok) closeMenu();
+    else { $("menuNote").hidden = false; $("menuNote").textContent = "Copy was blocked. Try Copy GIF link or download the file."; }
+    toast(ok ? `${what} copied: ${short(u)}` : `Copy failed: ${short(u)}`);
+  };
+  switch (b.dataset.act) {
+    case "video": sendVideo(); break;
+    case "gif": sendGif(); break;
+    case "caption": { const ret = closeMenu(true); openCaption(g, ret); break; }
+    case "copy-video": copyLink(c.link, "Video link"); break;
+    case "copy-gif": copyLink(g.link, "GIF link"); break;
+    case "page": setTimeout(closeMenu, 0); break;       // the link itself opens the player page in a new tab
+    case "save": {
+      const st = jobs.get(c.slug);
+      if (st && st.state !== "error") cancelVideo(c.slug);                 // queued or saving: a tap stops it
+      else if (saved.has(c.slug) && !st) removeVideo(c.slug);
+      else saveVideo(c.slug);
+      break;
+    }
+  }
+});
+$("menuClose").onclick = () => closeMenu();
+$("menu").addEventListener("click", ev => { if (ev.target === $("menu")) closeMenu(); });
+$("menu").addEventListener("keydown", ev => {
+  const all = [...$("menu").querySelectorAll(".mi, #menuClose")];
+  const i = all.indexOf(document.activeElement);
+  if (ev.key === "Escape") { ev.preventDefault(); ev.stopPropagation(); closeMenu(); }
+  else if (ev.key === "ArrowDown" || ev.key === "ArrowUp") {
+    ev.preventDefault(); const list = all.filter(x => x.classList.contains("mi"));
+    const k = list.indexOf(document.activeElement), d = ev.key === "ArrowDown" ? 1 : -1;
+    list[(k + d + list.length) % list.length].focus();
+  } else if (ev.key === "Home" || ev.key === "End") { ev.preventDefault(); const list = all.filter(x => x.classList.contains("mi")); list[ev.key === "Home" ? 0 : list.length - 1].focus(); }
+  else if (ev.key === "Tab") {                // keep the focus inside the menu
+    if (ev.shiftKey && i <= 0) { ev.preventDefault(); all[all.length - 1].focus(); }
+    else if (!ev.shiftKey && i === all.length - 1) { ev.preventDefault(); all[0].focus(); }
+  }
+});
+
+const capOK = typeof CaptionKit !== "undefined";
+const CAP_OPTS = "gifs-caption-opts", SCENES = "/gifs/meta/scenes.json";
+const cap = {g: null, kind: null, bytes: null, video: null, pic: null, srcW: 0, srcH: 0, dur: 0, s: 0, e: 0, scene: null,
+             opts: {text: "", style: "bar", canvas: "feed", pos: "top", theme: "light", align: "left", rounded: true, opus: false, subsBy: {}},
+             L: null, Lkey: "", layers: null, fontsOK: false, aac: null, job: null, cues: null, cuesFrom: "", subs: null, subsKey: "", mt: null,
+             mono: null, blob: null, info: null, url: null, outUrl: null, timer: 0, token: 0, previewing: false};
+const CAP_KEYS = ["style", "canvas", "pos", "theme", "align", "rounded", "opus", "subsBy"];
+try { const o = JSON.parse(localStorage.getItem(CAP_OPTS) || "{}");
+      if (o.style === "light" || o.style === "dark") { o.theme = o.style; delete o.style; }   // before 2026-11-29 styles
+      for (const k of CAP_KEYS) if (k in o) cap.opts[k] = o[k];
+      if (!cap.opts.subsBy || typeof cap.opts.subsBy !== "object") cap.opts.subsBy = {}; } catch (e) {}
+const capCv = $("capCanvas"), capCtx = capCv.getContext("2d");
+const secs = x => { const t = Math.max(0, x); return `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, "0")}`; };
+
+function capWhy(kind) {                      // why this browser can't make the video, or "" when it can
+  if (typeof VideoEncoder === "undefined" || typeof VideoFrame === "undefined")
+    return "This browser can't make videos: it has no WebCodecs video encoder. Use Chrome (Android or a computer) or Safari on iOS 16.4 or later.";
+  if (typeof OffscreenCanvas === "undefined" || typeof Worker === "undefined")
+    return "This browser can't make videos here (no OffscreenCanvas). Update it, or use Chrome.";
+  if (kind === "clip" && !("requestVideoFrameCallback" in HTMLVideoElement.prototype))
+    return "This browser can't read the clip's frames (no requestVideoFrameCallback). Update it, or use Chrome.";
+  return "";
+}
+function capNote(t) { $("capNote").textContent = t || ""; $("capNote").hidden = !t; }
+function srcNote(t) { $("capSrc").textContent = t; }
+function capStage(st) {
+  $("capEdit").hidden = st !== "edit"; $("capBusy").hidden = st !== "busy"; $("capDone").hidden = st !== "done";
+  capCv.hidden = st === "done"; $("capOut").hidden = st !== "done";
+  if (st !== "done") { const o = $("capOut"); o.pause(); }
+}
+function capSave() {
+  try { localStorage.setItem(CAP_OPTS, JSON.stringify(Object.fromEntries(CAP_KEYS.map(k => [k, cap.opts[k]])))); } catch (e) {}
+}
+function paintSegs() {                       // the pressed buttons, and the controls only one style has
+  const st = cap.opts.style in CaptionKit.STYLES ? cap.opts.style : "bar";
+  for (const el of document.querySelectorAll("#cap [data-only]")) el.hidden = el.dataset.only !== st;
+  for (const seg of document.querySelectorAll("#cap .seg")) {
+    const k = seg.dataset.k, v = k === "pos" && cap.opts.pos === "both" && st !== "meme" ? "top" : cap.opts[k];
+    for (const b of seg.querySelectorAll("button")) b.setAttribute("aria-pressed", String(v === b.dataset.v));
+  }
+  $("capRound").checked = cap.opts.rounded !== false;
+  $("capText").placeholder = st === "meme" && cap.opts.pos === "both" ? "First line on top, the rest at the bottom (emoji ok)" : "Write a caption (emoji ok)";
+  $("capOpus").checked = !!cap.opts.opus;
+  const can = !!(cap.cues && cap.cues.length) && !burnedIn();
+  $("capSubs").checked = can && subsWanted(); $("capSubs").disabled = !can;
+  $("capSubsRow").classList.toggle("off", !can);
+  $("capSubsWhy").textContent = cap.kind === "gif" ? "(the GIF shows them already)" : burnedIn() ? "(the clip shows them already)"
+    : !cap.kind ? "" : !can ? "(no dialogue for this clip)" : cap.cuesFrom === "quote" ? "(the GIF's line, over the GIF's scene)" : "";
+}
+// Subtitles: on by default for Cinematic, off for the other styles; a choice per style is remembered.
+function subsWanted() { const st = cap.opts.style, by = cap.opts.subsBy || {}; return st in by ? !!by[st] : st === "cine"; }
+const burnedIn = () => cap.kind === "clip" && !!(cap.g && cap.g.clip && cap.g.clip.subs);
+const subsOn = () => !!(cap.cues && cap.cues.length) && subsWanted() && !burnedIn();
+
+// The caption layers of the current layout: drawn once per layout, reused for each picture (preview and render).
+function capLayers(L) {
+  const mk = () => { const c = document.createElement("canvas"); c.width = L.W; c.height = L.H; return c; };
+  const base = mk(); CaptionKit.drawLayer(base.getContext("2d"), L, "base");
+  let over = null; if (CaptionKit.hasOver(L)) { over = mk(); CaptionKit.drawLayer(over.getContext("2d"), L, "over"); }
+  return {base, over};
+}
+function capDraw() {
+  if ($("cap").hidden || !cap.g) return;
+  const o = {...cap.opts, subsBy: undefined, subs: subsOn(), srcW: cap.srcW || 16, srcH: cap.srcH || 9, fonts: cap.fontsOK}, key = JSON.stringify(o);
+  if (key !== cap.Lkey) {
+    cap.L = CaptionKit.layout(capCtx, o); cap.Lkey = key; cap.layers = capLayers(cap.L);
+    $("capDims").textContent = `${CaptionKit.CANVASES[cap.L.canvas].name} · ${cap.L.W}×${cap.L.H}`;
+    // Meme text that does not fit (cut with an ellipsis, as the preview shows): offer the Caption bar.
+    $("capHint").hidden = !(cap.L.style === "meme" && cap.L.overflow);
+  }
+  capEst();
+  const L = cap.L;
+  if (capCv.width !== L.W) capCv.width = L.W;
+  if (capCv.height !== L.H) capCv.height = L.H;
+  capCtx.drawImage(cap.layers.base, 0, 0);
+  const v = cap.video, p = cap.pic;
+  CaptionKit.drawMedia(capCtx, L, v && v.readyState >= 2 ? v : p && p.complete && p.naturalWidth ? p : null);
+  if (cap.layers.over) capCtx.drawImage(cap.layers.over, 0, 0);
+  const sp = v && L.sub ? capSubAt((cap.previewing && cap.mt != null ? cap.mt : v.currentTime) - cap.s) : null;
+  if (sp) capCtx.drawImage(sp.cv, L.sub.x, L.sub.y);
+  CaptionKit.drawGuides(capCtx, L);
+}
+// The size to expect, next to Make (style, shape, quality and trim change it).
+function capSound() {                        // what the render will carry: "stereo" | "mono" | "none"
+  if (cap.kind !== "clip" || typeof AudioEncoder === "undefined" || (cap.aac === false && !cap.opts.opus)) return "none";
+  return cap.mono ? "mono" : "stereo";
+}
+function capEst() {
+  const L = cap.L, el = $("capEst");
+  el.textContent = L && cap.kind && cap.e > cap.s ? `About ${fileSize(CaptionKit.estimate(L, cap.e - cap.s, capSound()))}` : "";
+}
+// The subtitle parts of the current layout and trim, each drawn once into its own canvas (preview and render).
+function capSubParts() {
+  const L = cap.L, key = `${cap.Lkey}|${cap.s}|${cap.e}|${cap.cues ? cap.cues.length : 0}`;
+  if (!L || !L.sub) return [];
+  if (key !== cap.subsKey) {
+    cap.subsKey = key;
+    cap.subs = CaptionKit.subParts(capCtx, L, cap.cues, cap.s, cap.e).map(p => {
+      const cv = document.createElement("canvas"); cv.width = L.sub.w; cv.height = L.sub.h;
+      CaptionKit.drawSub(cv.getContext("2d"), L, p); return Object.assign(p, {cv});
+    });
+  }
+  return cap.subs;
+}
+function capSubAt(t) { return CaptionKit.subAt(capSubParts(), t); }
+
+// The fonts of the caption styles (bundled woff2, cached by the service worker for offline use).
+function capFonts() {
+  return CaptionKit.loadFonts(document.fonts).then(ok => {
+    if (cap.fontsOK !== ok) { cap.fontsOK = ok; capDraw(); }
+    if (!ok && !$("cap").hidden) capNote("The caption fonts did not load: this device's own fonts are used instead.");
+    return ok;
+  });
+}
+// Instagram and X want AAC sound in an MP4; some browsers can only encode Opus (or nothing).
+async function capAacOK() {
+  if (cap.aac === null) {
+    try { cap.aac = typeof AudioEncoder !== "undefined" &&
+            (await AudioEncoder.isConfigSupported({codec: "mp4a.40.2", sampleRate: 48000, numberOfChannels: 2, bitrate: 96000})).supported === true; }
+    catch (e) { cap.aac = false; }
+  }
+  return cap.aac;
+}
+
+async function openCaption(g, ret) {
+  closeCaption();
+  cap.ret = ret || null;
+  const tok = ++cap.token;
+  if (playing) playing.stopClip();
+  Object.assign(cap, {g, kind: null, bytes: null, video: null, srcW: 0, srcH: 0, dur: 0, s: 0, e: 0, scene: null, blob: null, Lkey: "",
+                      cues: null, cuesFrom: "", subs: null, subsKey: "", mt: null, cleared: false, limitNote: "", pressed: false, makeOff: true, loops: 0});
+  $("capLines").replaceChildren(); $("capTrack").hidden = true; $("capAdv").setAttribute("aria-expanded", "false");
+  cap.opts.text = ""; $("capText").value = ""; $("capName").textContent = g.title;
+  $("capQuote").hidden = !g.quote; paintSegs(); capNote(""); $("capWarn").hidden = true;
+  $("capMake").disabled = true; $("capTrim").hidden = true; capStage("edit");
+  $("cap").hidden = false; document.body.classList.add("noscroll");
+  sheetOpened("cap", () => closeCaption());
+  capFonts();
+  const thumb = new Image(); thumb.onload = () => { if (!cap.srcW && cap.pic === thumb) { cap.srcW = thumb.naturalWidth; cap.srcH = thumb.naturalHeight; } capDraw(); };
+  thumb.src = g.thumb; cap.pic = thumb; capDraw();
+  const c = g.clip && g.clip.url ? g.clip : null;
+  const local = !!(c && saved.has(c.slug) && navigator.serviceWorker && navigator.serviceWorker.controller);
+  let note = "";
+  if (c && (local || navigator.onLine)) {
+    try { await loadClip(g, c, local, tok); return; }
+    catch (e) { if (tok !== cap.token) return; note = `The clip did not load (${e.message}): the GIF is used instead. `; }
+  } else if (c) note = "Offline, and the clip is not saved on this device: the GIF is used instead. ";
+  try { await loadGif(g, tok, note); }
+  catch (e) { if (tok === cap.token) { srcNote(""); $("capWarn").textContent = `The GIF did not load (${e.message || e}).`; $("capWarn").hidden = false; } }
+}
+
+async function readAll(r, onBytes, tok) {    // the response body, with progress
+  if (!r.body || !r.body.getReader) return r.arrayBuffer();
+  const rd = r.body.getReader(), parts = []; let n = 0;
+  for (;;) {
+    const {done, value} = await rd.read(); if (done) break;
+    if (tok !== cap.token) { rd.cancel().catch(() => {}); throw new Error("closed"); }
+    parts.push(value); n += value.length; onBytes(n);
+  }
+  const out = new Uint8Array(n); let o = 0; for (const p of parts) { out.set(p, o); o += p.length; }
+  return out.buffer;
+}
+
+async function loadClip(g, c, local, tok) {  // the saved copy, else the light copy, else the full MP4
+  srcNote("Loading the clip…");
+  const cuesP = clipCues(c, local).catch(() => null);
+  let r = null;
+  for (const u of local ? [savedUrl(c.slug)] : [liteUrl(c.slug), `/v/${c.slug}.mp4`]) {
+    try { const x = await fetch(u); if (x.ok) { r = x; break; } } catch (e) {}
+  }
+  if (!r && !local) {
+    const info = await (await fetch(`/v/${c.slug}.json`, {cache: "no-cache"})).json();
+    if (!info.file || /[\/\\]/.test(info.file) || info.file[0] === ".") throw new Error("no video file");
+    r = await fetch(`/v/${encodeURIComponent(info.file)}`);
+  }
+  if (!r || !r.ok) throw new Error(r ? `server says ${r.status}` : "no connection");
+  const bytes = await readAll(r, n => srcNote(`Loading the clip… ${fileSize(n)}`), tok);
+  if (tok !== cap.token) return;
+  const v = document.createElement("video"); v.className = "capsrc"; v.muted = true; v.playsInline = true; v.preload = "auto";
+  v.setAttribute("aria-hidden", "true");
+  cap.url = URL.createObjectURL(new Blob([bytes], {type: "video/mp4"}));
+  const ok = new Promise((res, rej) => { v.onloadedmetadata = res; v.onerror = () => rej(new Error("this browser can't play it")); });
+  v.src = cap.url; $("capView").append(v);
+  await ok;
+  if (tok !== cap.token) return;
+  v.onseeked = () => { if (!cap.previewing && !cap.job) capDraw(); };
+  Object.assign(cap, {kind: "clip", bytes, video: v, srcW: v.videoWidth, srcH: v.videoHeight, dur: v.duration});
+  cap.scene = await locateScene(g, c, v.duration).catch(() => null);
+  const cues = await cuesP;
+  if (tok !== cap.token) return;
+  const sc = cap.scene || {start: 0, end: v.duration};
+  // The dialogue: the clip's WebVTT, else the GIF's quote over the GIF's scene (or the whole clip).
+  if (cues && cues.length) Object.assign(cap, {cues, cuesFrom: "vtt"});
+  else if ((g.quote || "").trim()) Object.assign(cap, {cues: [{start: sc.start, end: sc.end, text: g.quote.trim()}], cuesFrom: "quote"});
+  paintSegs(); fillLines();
+  setRange(sc.start, sc.end);
+  srcNote(`Source: the clip (${local ? "saved on this device" : "from the server"}), with its sound. ` +
+          (cap.scene ? "The trim starts as the GIF's scene." : "The trim starts as the whole clip."));
+  v.currentTime = cap.s;
+  capReady();
+}
+
+async function loadGif(g, tok, note) {       // no clip: the GIF's own frames (silent)
+  srcNote(note + "Loading the GIF…");
+  const f = await gifFile(g);
+  const bytes = await f.arrayBuffer(), gif = CaptionKit.parseGif(bytes);
+  if (tok !== cap.token) return;
+  const img = new Image(); cap.url = URL.createObjectURL(f);
+  await new Promise(res => { img.onload = img.onerror = res; img.src = cap.url; });
+  if (tok !== cap.token) return;
+  Object.assign(cap, {kind: "gif", bytes, pic: img, srcW: gif.width, srcH: gif.height, dur: gif.duration, Lkey: "", cues: null});
+  paintSegs(); fillLines();
+  setRange(0, gif.duration);
+  srcNote(note + "Source: the GIF's frames (no sound).");
+  cap.timer = setInterval(capDraw, 100);    // the <img> animates; the preview follows it
+  capReady();
+}
+
+async function capReady() {
+  const why = capWhy(cap.kind), tok = cap.token;
+  let warn = why, opus = false;
+  if (!why && cap.kind === "clip") {
+    if (typeof AudioEncoder === "undefined") warn = "This browser can't encode sound: the video will be silent.";
+    else if (!await capAacOK()) {
+      if (tok !== cap.token) return;
+      opus = true;
+      warn = "This browser can't encode AAC sound, which Instagram and X need. The video is silent unless you keep the sound as Opus below.";
+    }
+  }
+  $("capWarn").textContent = warn; $("capWarn").hidden = !warn; $("capOpusRow").hidden = !opus;
+  cap.makeOff = !!why; $("capMake").disabled = !!why; $("capTrim").hidden = false; paintTrim(true);   // laid out now: show the range's lines
+  $("capPlay").hidden = cap.kind !== "clip";
+  capDraw();
+}
+
+// Trim: two handles on one track. A clip shows the picture under the handle that moves.
+function setRange(s, e) {
+  const d = cap.dur || 0, min = Math.min(0.3, d);
+  s = Math.max(0, Math.min(s, d - min)); e = Math.max(s + min, Math.min(e, d));
+  if (e - s > CaptionKit.MAX_SECONDS) e = s + CaptionKit.MAX_SECONDS;
+  cap.s = s; cap.e = e;
+  const pc = x => `${d ? 100 * x / d : 0}%`, tr = $("capTrack");
+  tr.querySelector('[data-h="s"]').style.left = pc(s); tr.querySelector('[data-h="e"]').style.left = pc(e);
+  const sel = tr.querySelector(".sel"); sel.style.left = pc(s); sel.style.width = pc(e - s);
+  $("capRange").textContent = `${secs(s)} – ${secs(e)} · ${(e - s).toFixed(1)} s`;
+  paintTrim(); capEst();
+}
+
+// Line trimming: the dialogue lines (cap.cues from the WebVTT) as a list; presets; nudges; the range loops in the preview.
+const LEAD = 0.3, HOLD = 0.4;
+const lineCues = () => cap.cuesFrom === "vtt" && cap.cues ? cap.cues : [];
+function lineRange(i, j) {                   // lines i..j: a lead-in and a hold, never into the line before or after
+  const c = lineCues(), a = c[i], b = c[j], prev = c[i - 1], next = c[j + 1];
+  const s = Math.max(a.start - LEAD, prev ? Math.min(prev.end, a.start) : 0, 0);
+  const e = Math.min(b.end + HOLD, next ? Math.max(next.start, b.end) : cap.dur, cap.dur);
+  return [s, e];
+}
+function quoteLines() {                      // the run of lines that best matches the GIF's quote, or null
+  const c = lineCues(), q = capWords((cap.g && cap.g.quote) || ""), qs = new Set(q);
+  if (!c.length || q.length < 2) return null;
+  let best = 0, bi = -1, bj = -1, cur = 0, ci = 0;   // max subarray of 2 * hits - words (as findScene)
+  c.forEach((x, i) => { const w = capWords(x.text); const v = 2 * w.filter(y => qs.has(y)).length - w.length;
+    if (cur <= 0) { cur = v; ci = i; } else cur += v; if (cur > best) { best = cur; bi = ci; bj = i; } });
+  return bi < 0 ? null : [bi, bj];
+}
+function presetRange(p) {
+  if (p === "whole") return [0, cap.dur];
+  if (p === "scene") return cap.scene ? [cap.scene.start, cap.scene.end] : null;
+  if (p === "line") { const q = quoteLines(); return q ? lineRange(q[0], q[1]) : null; }
+  return null;
+}
+function paintTrim(scroll) {
+  const near = r => r && Math.abs(r[0] - cap.s) < 0.05 && Math.abs(r[1] - cap.e) < 0.05;
+  for (const b of $("capPresets").querySelectorAll("button")) {
+    const r = presetRange(b.dataset.p);
+    b.hidden = !r; b.setAttribute("aria-pressed", String(!!r && near(r)));
+  }
+  const c = lineCues(), list = $("capLines");
+  list.hidden = !c.length;
+  const p = picked();
+  for (const li of list.children) {
+    const i = +li.dataset.i, on = !!p && i >= p[0] && i <= p[1];
+    li.classList.toggle("in", on); li.classList.toggle("start", on && i === p[0]); li.classList.toggle("end", on && i === p[1]);
+    li.querySelector("button").setAttribute("aria-pressed", String(on));
+  }
+  $("capPick").hidden = $("capPickRow").hidden = !c.length;
+  $("capMake").disabled = cap.makeOff !== false || !!cap.cleared;
+  if (scroll) {                              // the list shows the first line of the range (it scrolls, not the page)
+    const li = [...list.children].find(x => x.classList.contains("in"));
+    if (li) list.scrollTop = Math.max(0, li.offsetTop - 6);
+  }
+  const n = p ? p[1] - p[0] + 1 : 0;
+  $("capPick").textContent = cap.limitNote || (cap.cleared ? "Nothing picked: tap the first line." : !p ? "Tap a line to pick it."
+    : n === 1 ? "1 line. Tap more lines to add them." : `${n} lines. Tap outside to add, inside to trim.`);
+  $("capClear").hidden = !!cap.cleared;
+}
+// The picked lines [first, last]: the lines the range covers, or null (cleared, or no line in the range).
+function picked() {
+  if (cap.cleared) return null;
+  let a = -1, b = -1;
+  lineCues().forEach((x, i) => { if (x.end > cap.s + 0.05 && x.start < cap.e - 0.05) { if (a < 0) a = i; b = i; } });
+  return a < 0 ? null : [a, b];
+}
+// A tap on line i never resets the pick: outside it extends it, inside it moves the nearest edge, an edge line of a
+// multi-line pick drops out, the single picked line stays. Only the moved edge changes (a nudged or preset edge stays).
+function tapLine(i) {
+  const p = picked(), [si, ei] = lineRange(i, i);
+  let s = cap.s, e = cap.e, edge = "s";
+  if (!p) { s = si; e = ei; }
+  else {
+    const [a, b] = p;
+    if (i < a) s = si;
+    else if (i > b) { e = ei; edge = "e"; }
+    else if (a === b) return;
+    else if (i === a) s = lineRange(a + 1, a + 1)[0];
+    else if (i === b) { e = lineRange(b - 1, b - 1)[1]; edge = "e"; }
+    else if (i - a < b - i) s = si;
+    else { e = ei; edge = "e"; }
+  }
+  cap.cleared = false; pickTo(s, e, edge);
+}
+function pickTo(s, e, edge) {                // the length limit stops the moved edge, with a note (never a reset)
+  const max = CaptionKit.MAX_SECONDS;
+  cap.limitNote = "";
+  if (e - s > max) {
+    if (edge === "s") s = e - max; else e = s + max;
+    cap.limitNote = `Videos are at most ${max} s: the ${edge === "s" ? "start" : "end"} stops at ${secs(edge === "s" ? s : e)}.`;
+  }
+  rangeTo(s, e, edge);
+}
+function fillLines() {                       // the list, built once per clip
+  const c = lineCues(), list = $("capLines"); cap.cleared = false; cap.limitNote = "";
+  list.replaceChildren(...c.map((x, i) => {
+    const li = document.createElement("li"), b = document.createElement("button"), t = document.createElement("span"), tx = document.createElement("span");
+    li.dataset.i = i; b.type = "button"; t.className = "t"; t.textContent = secs(x.start).replace(/\.\d$/, ""); tx.textContent = x.text;
+    b.append(t, tx); li.append(b); return li;
+  }));
+  paintTrim(true);
+}
+function rangeTo(s, e, edge) {               // a new range: the preview loops it, or shows the moved edge
+  setRange(s, e);
+  if (cap.previewing && cap.video) cap.video.currentTime = cap.s; else showAt(edge === "e" ? Math.max(cap.s, cap.e - 0.05) : cap.s);
+}
+$("capLines").onclick = ev => {
+  const li = ev.target.closest("li"); if (!li) return;
+  if (cap.pressed) { cap.pressed = false; return; }   // the click that ends a long-press
+  tapLine(+li.dataset.i);
+};
+(() => {                                     // long-press a line (held still 0.55 s): start over at that line
+  const list = $("capLines"); let tm = 0, x0 = 0, y0 = 0;
+  const stop = () => { clearTimeout(tm); tm = 0; };
+  list.addEventListener("pointerdown", ev => {
+    const li = ev.target.closest("li"); if (!li) return;
+    x0 = ev.clientX; y0 = ev.clientY; cap.pressed = false; stop();
+    tm = setTimeout(() => { tm = 0; cap.pressed = true; cap.cleared = true; tapLine(+li.dataset.i); if (navigator.vibrate) navigator.vibrate(15); }, 550);
+  });
+  list.addEventListener("pointermove", ev => { if (tm && Math.hypot(ev.clientX - x0, ev.clientY - y0) > 10) stop(); });
+  for (const t of ["pointerup", "pointercancel", "scroll"]) list.addEventListener(t, stop);
+  list.addEventListener("contextmenu", ev => ev.preventDefault());
+})();
+$("capClear").onclick = () => { cap.cleared = true; cap.limitNote = ""; paintTrim(); };
+$("capPresets").onclick = ev => {
+  const b = ev.target.closest("button"); if (!b) return;
+  const r = presetRange(b.dataset.p); if (!r) return;
+  cap.cleared = false; cap.limitNote = ""; rangeTo(r[0], r[1]); paintTrim(true);
+};
+$("capNudges").onclick = ev => {
+  const b = ev.target.closest("button[data-n]"); if (!b) return;
+  const d = +b.dataset.d, edge = b.dataset.n; cap.cleared = false; cap.limitNote = "";
+  if (edge === "s") rangeTo(Math.max(0, Math.min(cap.s + d, cap.e - 0.3)), cap.e, "s");
+  else rangeTo(cap.s, Math.min(cap.dur, Math.max(cap.e + d, cap.s + 0.3)), "e");
+};
+$("capAdv").onclick = () => { const t = $("capTrack"), open = t.hidden; t.hidden = !open; $("capAdv").setAttribute("aria-expanded", String(open)); };
+function paintNow(t) {                       // the line being heard, during the preview
+  const c = lineCues(); if (!c.length) return;
+  for (const li of $("capLines").children) { const x = c[+li.dataset.i]; li.classList.toggle("now", t != null && t >= x.start && t < x.end); }
+}
+function showAt(t) { if (cap.video) { stopPreview(); cap.video.currentTime = t; } }
+(() => {
+  const tr = $("capTrack"); let h = null;
+  const at = ev => { const b = tr.getBoundingClientRect(); return Math.max(0, Math.min(1, (ev.clientX - b.left) / b.width)) * cap.dur; };
+  const move = (which, t) => {
+    if (which === "s") setRange(t, Math.max(cap.e, t + 0.3)); else setRange(Math.min(cap.s, t - 0.3), t);
+    if (which === "s" && cap.e - cap.s > CaptionKit.MAX_SECONDS - 0.01) setRange(t, t + CaptionKit.MAX_SECONDS);
+    showAt(which === "s" ? cap.s : cap.e);
+  };
+  tr.addEventListener("pointerdown", ev => {
+    if (!cap.dur) return;
+    const t = at(ev); h = ev.target.dataset && ev.target.dataset.h || (Math.abs(t - cap.s) <= Math.abs(t - cap.e) ? "s" : "e");
+    tr.setPointerCapture(ev.pointerId); move(h, t); ev.preventDefault();
+  });
+  tr.addEventListener("pointermove", ev => { if (h) move(h, at(ev)); });
+  const up = () => { h = null; }; tr.addEventListener("pointerup", up); tr.addEventListener("pointercancel", up);
+  for (const b of tr.querySelectorAll(".h")) b.addEventListener("keydown", ev => {
+    const d = {ArrowLeft: -0.1, ArrowDown: -0.1, ArrowRight: 0.1, ArrowUp: 0.1}[ev.key]; if (!d) return;
+    ev.preventDefault(); move(b.dataset.h, (b.dataset.h === "s" ? cap.s : cap.e) + d * (ev.shiftKey ? 10 : 1));
+  });
+})();
+
+function onPictures(v, cb) {                 // cb(mediaTime) on each new picture of a playing video
+  if (v.requestVideoFrameCallback) { const f = (n, md) => { if (cb(md.mediaTime) !== false) v.requestVideoFrameCallback(f); }; v.requestVideoFrameCallback(f); }
+  else { const f = () => { if (cb(v.currentTime) !== false) requestAnimationFrame(f); }; requestAnimationFrame(f); }
+}
+$("capPlay").onclick = () => {               // the trimmed part, with sound, in the preview
+  const v = cap.video; if (!v) return;
+  if (cap.previewing) { stopPreview(); return; }
+  cap.previewing = true; $("capPlay").innerHTML = "&#9632; Stop";
+  v.muted = false; v.currentTime = cap.s;
+  v.play().catch(() => { v.muted = true; v.play().catch(() => stopPreview()); });
+  // The range loops until Stop (a line tap or nudge while it plays restarts the loop at the new start).
+  onPictures(v, t => { if (!cap.previewing) return false; cap.mt = t; capDraw(); paintNow(t);
+    if (t >= cap.e || v.ended) { cap.mt = null; cap.loops = (cap.loops || 0) + 1; v.currentTime = cap.s; if (v.paused) v.play().catch(() => stopPreview()); } });
+};
+function stopPreview() {
+  if (!cap.previewing) return;
+  cap.previewing = false; cap.mt = null; $("capPlay").innerHTML = "&#9654; Preview"; paintNow(null);
+  if (cap.video) { cap.video.pause(); cap.video.muted = true; }
+}
+
+for (const seg of document.querySelectorAll("#cap .seg")) seg.onclick = ev => {
+  const b = ev.target.closest("button"); if (!b) return;
+  cap.opts[seg.dataset.k] = b.dataset.v; paintSegs(); capSave(); capDraw();
+};
+$("capToBar").onclick = () => { cap.opts.style = "bar"; paintSegs(); capSave(); capDraw(); };
+$("capRound").onchange = () => { cap.opts.rounded = $("capRound").checked; capSave(); capDraw(); };
+$("capOpus").onchange = () => { cap.opts.opus = $("capOpus").checked; capSave(); };
+$("capSubs").onchange = () => { cap.opts.subsBy = {...cap.opts.subsBy, [cap.opts.style]: $("capSubs").checked}; capSave(); capDraw(); };
+$("capText").oninput = () => { cap.opts.text = $("capText").value; capDraw(); };
+$("capQuote").onclick = () => { if (!cap.g) return; $("capText").value = cap.opts.text = cap.g.quote || ""; capDraw(); };
+
+// The GIF's scene inside its clip, from public data only: the GIF's quote matched to the clip's transcript
+// (/v/<slug>.json segments, a start time per line), the GIF's length from its frames. Kept per GIF in Cache Storage
+// (gifs-meta), so it works offline for clips opened or saved online; refreshed daily.
+const capWords = t => norm(t).replace(/[^a-z0-9]+/g, " ").trim().split(" ").filter(Boolean).map(w => w.slice(0, 5));
+async function capScenes() { try { const r = await (await caches.open(META)).match(SCENES); return r ? await r.json() : {}; } catch (e) { return {}; } }
+async function findScene(g, c) {
+  const info = await (await fetch(`/v/${c.slug}.json`, {cache: "no-cache"})).json();
+  let segs = info.segments;
+  if (typeof segs === "string") { try { segs = JSON.parse(segs); } catch (e) { segs = null; } }
+  const q = capWords(g.quote || ""), qs = new Set(q);
+  if (!Array.isArray(segs) || !segs.length || q.length < 2) return {none: true, at: Date.now()};
+  const hits = segs.map(x => { const w = capWords(x.text || ""); return {h: w.filter(y => qs.has(y)).length, n: w.length}; });
+  let best = 0, bi = -1, bj = -1, cur = 0, ci = 0;   // the run of lines that best matches (max subarray of 2*hits - words)
+  hits.forEach((x, i) => { const v = 2 * x.h - x.n; if (cur <= 0) { cur = v; ci = i; } else cur += v; if (cur > best) { best = cur; bi = ci; bj = i; } });
+  let covered = 0; for (let k = bi; k >= 0 && k <= bj; k++) covered += hits[k].h;
+  if (bi < 0 || covered < Math.max(2, 0.4 * q.length)) return {none: true, at: Date.now()};
+  let gd = 0; try { gd = CaptionKit.parseGif(await (await gifFile(g)).arrayBuffer()).duration; } catch (e) {}
+  const first = +segs[bi].t || 0, last = +segs[bj].t || first, next = bj + 1 < segs.length ? +segs[bj + 1].t : null;
+  const start = Math.max(0, first - 0.2);
+  const end = gd && gd >= last + 0.5 - first ? start + gd : next != null ? next : last + 4;
+  return {start: +start.toFixed(2), end: +end.toFixed(2), gif: gd, at: Date.now()};
+}
+async function locateScene(g, c, dur) {
+  const all = await capScenes(); let sc = all[g.slug];
+  if ((!sc || Date.now() - (sc.at || 0) > 864e5) && navigator.onLine) {
+    try {
+      sc = await findScene(g, c); all[g.slug] = sc;
+      await (await caches.open(META)).put(SCENES, new Response(JSON.stringify(all), {headers: {"Content-Type": "application/json"}}));
+    } catch (e) {}
+  }
+  if (!sc || sc.none) return null;
+  const start = Math.min(sc.start, Math.max(0, dur - 0.5));
+  return {start, end: Math.min(dur, Math.max(sc.end, start + 0.5))};
+}
+async function capPrefetch() {               // saved clips: find their scenes now, for the editor offline later
+  if (!hasCaches || !navigator.onLine || !capOK) return;
+  const all = await capScenes();
+  for (const g of gifs) if (g.clip && g.clip.slug && saved.has(g.clip.slug) && !all[g.slug]) await locateScene(g, g.clip, 1e9).catch(() => {});
+  const video = await caches.open(VIDEO);      // clips saved before the subtitles (2026-11-29): their WebVTT now
+  for (const slug of saved.keys()) if (!await video.match(subsUrl(slug))) await saveSubs(slug).catch(() => {});
+}
+// The clip's dialogue: the server's WebVTT (it refreshes a saved clip's copy), else the copy saved with the clip.
+async function clipCues(c, local) {
+  let txt = null;
+  if (navigator.onLine) {
+    try { txt = await fetchSubs(c.slug); } catch (e) {}
+    if (txt && saved.has(c.slug) && hasCaches) putSubs(c.slug, txt).catch(() => {});
+  }
+  if (!txt && hasCaches) { try { const h = await (await caches.open(VIDEO)).match(subsUrl(c.slug)); if (h) txt = await h.text(); } catch (e) {} }
+  return txt ? CaptionKit.parseVtt(txt) : null;
+}
+
+// Sound: decoded at 48 kHz, cut to the trim, 15 ms fades (no clicks).
+async function capAudio(bytes, s, e) {
+  if (typeof AudioEncoder === "undefined") return {pcm: null, why: "this browser can't encode sound"};
+  const AC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+  if (!AC) return {pcm: null, why: "this browser can't decode sound"};
+  let buf;
+  try { buf = await new AC(2, 48000, 48000).decodeAudioData(bytes.slice(0)); } catch (x) { return {pcm: null, why: "the clip has no sound"}; }
+  const sr = buf.sampleRate, a = Math.max(0, Math.floor(s * sr)), b = Math.min(buf.length, Math.ceil(e * sr));
+  if (b - a < sr / 10) return {pcm: null, why: "the clip has no sound there"};
+  const fade = Math.min(Math.floor(sr * 0.015), (b - a) >> 2), channels = [];
+  for (let c = 0; c < Math.min(2, buf.numberOfChannels); c++) {
+    const d = buf.getChannelData(c).slice(a, b);
+    for (let i = 0; i < fade; i++) { const k = i / fade; d[i] *= k; d[d.length - 1 - i] *= k; }
+    channels.push(d);
+  }
+  // Mono (one channel, or two the same): 64 kbit/s instead of 96. Still two channels: what Instagram expects.
+  let mono = channels.length === 1;
+  if (!mono) { const [l, r] = channels; mono = true; for (let i = 0; i < l.length; i += 7) if (Math.abs(l[i] - r[i]) > 1 / 1024) { mono = false; break; } }
+  if (channels.length === 1) channels.push(channels[0].slice());
+  cap.mono = mono;
+  return {pcm: {sampleRate: sr, channels, mono}, why: ""};
+}
+
+function capProgress(p, step) { $("capProg").value = Math.max(0, Math.min(1, p)); if (step) $("capStep").textContent = `${step} ${Math.round(100 * p)}%`; }
+
+function capWorker(job) {                    // the worker, and promises for its "ready" and "done"
+  const w = job.worker = new Worker("/gifs/caption.js");
+  let r1, r2; const ready = new Promise((a, b) => r1 = {a, b}), done = new Promise((a, b) => r2 = {a, b});
+  ready.catch(() => {}); done.catch(() => {});
+  const fail = err => { r1.b(err); r2.b(err); if (job.onError) job.onError(err); };
+  job.kill = () => { w.terminate(); fail(Object.assign(new Error("Stopped"), {stopped: true})); };
+  w.onmessage = ev => {
+    const m = ev.data;
+    if (m.type === "ready") r1.a(m);
+    else if (m.type === "ack") { job.acked++; job.q = m.q; if (job.onAck) job.onAck(); }
+    else if (m.type === "progress") capProgress(m.p, "Rendering…");
+    else if (m.type === "done") r2.a(m);
+    else if (m.type === "error") fail(new Error(m.message));
+  };
+  w.onerror = ev => { ev.preventDefault();
+    fail(new Error("The video maker did not start" + (navigator.onLine ? "." : " (offline: open the gallery once online first)."))); };
+  return {ready, done};
+}
+
+function capCapture(job) {                   // the clip plays (muted) from s to e; each picture goes to the worker
+  const v = cap.video, s = cap.s, e = cap.e, w = job.worker;
+  return new Promise((resolve, reject) => {
+    let sent = 0, last = -1, lastMove = Date.now(), fin = false, hold = false, dog = 0;
+    const end = err => {
+      if (fin) return; fin = true; clearInterval(dog); v.pause(); v.onended = null; job.onAck = job.onError = job.stop = null;
+      err ? reject(err) : resolve();
+    };
+    job.onError = end; job.stop = () => end();
+    job.onAck = () => { if (hold && sent - job.acked <= 2 && job.q <= 4) { hold = false; lastMove = Date.now(); v.play().catch(end); } };
+    const pic = (now, md) => {
+      if (fin) return;
+      if (job.cancel) return end();
+      const t = md.mediaTime;
+      if (t >= e - 0.001) return end();
+      if (t > last + 0.001 && t >= s - 0.05) {
+        last = t; lastMove = Date.now();
+        const f = new VideoFrame(v, {timestamp: Math.max(0, Math.round((t - s) * 1e6))});
+        w.postMessage({type: "frame", frame: f, t: Math.max(0, t - s)}, [f]); sent++;
+        capProgress(Math.min(0.98, (t - s) / (e - s)), "Rendering…");
+        if (sent % 3 === 0) capDraw();
+        if (!hold && (sent - job.acked > 6 || job.q > 8)) { hold = true; v.pause(); }
+      }
+      v.requestVideoFrameCallback(pic);
+    };
+    v.onended = () => end();
+    dog = setInterval(() => { if (!hold && Date.now() - lastMove > 10000) end(new Error("The clip stopped playing while rendering. Try again.")); }, 1000);
+    v.pause(); v.muted = true;
+    const go = () => { lastMove = Date.now(); v.requestVideoFrameCallback(pic); v.play().catch(end); };
+    if (Math.abs(v.currentTime - s) < 0.001 && v.readyState >= 2) go();
+    else { v.addEventListener("seeked", go, {once: true}); v.currentTime = s; }
+  });
+}
+
+async function capMake() {
+  if (cap.job || capWhy(cap.kind) || cap.cleared) return;
+  stopPreview(); capNote(""); capStage("busy"); capProgress(0, "Starting…");
+  const job = cap.job = {cancel: false, acked: 0, q: 0, worker: null}, tok = cap.token;
+  try {
+    const ch = capWorker(job), range = {start: cap.s, end: cap.e};
+    await capFonts(); capDraw();
+    if (job.cancel) return;
+    const L = job.L = cap.L, base = await createImageBitmap(cap.layers.base), over = cap.layers.over ? await createImageBitmap(cap.layers.over) : null;
+    const subs = L.sub ? await Promise.all(capSubParts().map(async p => ({s: p.s, e: p.e, bmp: await createImageBitmap(p.cv)}))) : [];
+    const layers = {L, base, over, subs}, lt = (over ? [base, over] : [base]).concat(subs.map(x => x.bmp));
+    const aac = await capAacOK(), sound = aac ? "aac" : cap.opts.opus ? "opus" : "none";
+    if (cap.kind === "clip") {
+      capProgress(0, "Reading the sound…");
+      const a = sound === "none" ? {pcm: null, why: "this browser has no AAC encoder (Opus is off)"} : await capAudio(cap.bytes, cap.s, cap.e);
+      if (job.cancel) return;
+      const rate = CaptionKit.plan(L, a.pcm ? (a.pcm.mono ? "mono" : "stereo") : "none");
+      job.est = CaptionKit.estimate(L, cap.e - cap.s, a.pcm ? (a.pcm.mono ? "mono" : "stereo") : "none");
+      job.worker.postMessage({type: "start", kind: "video", ...layers, sound, audio: a.pcm, audioWhy: a.why, rate, range},
+                             lt.concat(a.pcm ? a.pcm.channels.map(x => x.buffer) : []));
+      job.ready = await ch.ready;
+      capProgress(0, "Rendering…");
+      await capCapture(job);
+      if (job.cancel) return;
+      capProgress(0.99, "Finishing…");
+      job.worker.postMessage({type: "end"});
+    } else {
+      const gif = cap.bytes.slice(0);
+      job.est = CaptionKit.estimate(L, cap.e - cap.s, "none");
+      job.worker.postMessage({type: "start", kind: "gif", ...layers, sound, gif, range, rate: CaptionKit.plan(L, "none")}, lt.concat([gif]));
+      job.ready = await ch.ready;
+    }
+    const res = await ch.done;
+    if (job.cancel || tok !== cap.token) return;
+    capResult(res, job.L, job.est);
+  } catch (e) {
+    if (job.cancel || tok !== cap.token) return;
+    capStage("edit"); $("capWarn").textContent = `The video was not made: ${e.message || e}`; $("capWarn").hidden = false;
+  } finally {
+    if (job.worker) job.worker.terminate();
+    if (cap.job === job) cap.job = null;
+  }
+}
+$("capMake").onclick = capMake;
+$("capCancel").onclick = () => {
+  const j = cap.job; if (!j) return;
+  j.cancel = true; if (j.stop) j.stop(); if (j.kill) j.kill();
+  cap.job = null; capStage("edit"); capNote("Stopped. Nothing was made."); capDraw();
+};
+
+const capName = () => `${(cap.g ? cap.g.slug : "clip").replace(/-gif$/, "")}-caption.mp4`;
+function capResult(res, L, est) {
+  const i = cap.info = Object.assign({layout: L, estimate: est}, res.info);
+  cap.blob = new Blob([res.buffer], {type: "video/mp4"});
+  if (cap.outUrl) URL.revokeObjectURL(cap.outUrl);
+  cap.outUrl = URL.createObjectURL(cap.blob);
+  const o = $("capOut"); o.src = cap.outUrl;
+  $("capDl").href = cap.outUrl; $("capDl").download = capName();
+  const snd = i.audio === "aac" ? ` · AAC ${i.audioRate / 1000} kHz ${i.audioChannels === 2 ? "stereo" : "mono"}`
+    : i.audio === "opus" ? " · Opus sound" : ` · silent (${i.audioWhy || "no sound"})`;
+  $("capInfo").textContent = `MP4 · ${fileSize(i.bytes)}${est ? ` (expected about ${fileSize(est)})` : ""} · ${CaptionKit.CANVASES[L.canvas].name} · ` +
+    `${i.W}×${i.H} · ${i.seconds.toFixed(1)} s · ` +
+    `H.264 ${i.profile} ${Math.round(i.fps)} fps${snd}.` +
+    (i.audio === "opus" ? " Opus sound: Instagram and X may refuse this file (WhatsApp and Telegram take it). For AAC, make it in Chrome on Android or Safari." : "");
+  const canFiles = !!(navigator.share && navigator.canShare);
+  capNote(canFiles ? "" : "This browser can't share files: use Download, then post the file.");
+  capStage("done");
+}
+$("capShare").onclick = async () => {
+  if (!cap.blob) return;
+  const file = new File([cap.blob], capName(), {type: "video/mp4"});
+  if (navigator.share && navigator.canShare && navigator.canShare({files: [file]})) {
+    try { await navigator.share({files: [file]}); }
+    catch (e) { if (e.name !== "AbortError") capNote(`Share did not work (${e.message}). Use Download.`); }
+  } else capNote("This browser can't share video files: use Download, then post the file.");
+};
+$("capBack").onclick = () => { capStage("edit"); capNote(""); capDraw(); };
+
+function closeCaption() {
+  const j = cap.job; if (j) { j.cancel = true; if (j.stop) j.stop(); if (j.kill) j.kill(); cap.job = null; }
+  stopPreview(); clearInterval(cap.timer); cap.timer = 0; cap.token++;
+  if (cap.video) { cap.video.pause(); cap.video.removeAttribute("src"); cap.video.load(); cap.video.remove(); cap.video = null; }
+  for (const k of ["url", "outUrl"]) if (cap[k]) { URL.revokeObjectURL(cap[k]); cap[k] = null; }
+  $("capOut").removeAttribute("src"); cap.bytes = cap.blob = null; cap.g = null;
+  $("cap").hidden = true; document.body.classList.remove("noscroll");
+  sheetClosed("cap");
+  const ret = cap.ret; cap.ret = null; if (ret && ret.isConnected) ret.focus({preventScroll: true});
+}
+$("capClose").onclick = closeCaption;
+$("cap").addEventListener("click", ev => { if (ev.target === $("cap") && !cap.job) closeCaption(); });
+document.addEventListener("keydown", ev => { if (ev.key === "Escape" && !$("cap").hidden) closeCaption(); });
+
+function render() {
+  const terms = norm(q.value).split(/\s+/).filter(Boolean);
+  const hits = gifs.filter(g => { const hay = norm([g.title, g.quote, g.movie, g.slug].join(" "));
+                                  return terms.every(w => hay.includes(w)); });
+  grid.replaceChildren(...hits.map(card));
+  if (menu) {                                // the open menu follows its card's new Share button
+    const el = [...grid.children].find(x => x.dataset.link === menu.g.link), b = el && el.querySelector(".share");
+    if (b) { menu.btn = b; b.setAttribute("aria-expanded", "true"); }
+    if (menu.c) paint(menu.c.slug); else paintMenu();   // online/offline changes what the items can do
+  }
+  document.getElementById("empty").hidden = hits.length > 0;
+  document.getElementById("count").textContent = `${hits.length} of ${gifs.length}`;
+}
+
+q.addEventListener("input", render);
+q.addEventListener("keydown", e => {
+  if (e.key === "Enter") {                   // the first GIF's link to the clipboard
+    const el = grid.querySelector(".card"); if (!el) return;
+    copyText(el.dataset.link).then(ok => toast(ok ? `GIF link copied: ${short(el.dataset.link)}` : "Copy failed"));
+  }
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "/" && document.activeElement !== q && !/^(TEXTAREA|INPUT)$/.test((document.activeElement || {}).tagName)) { e.preventDefault(); q.focus(); }
+});
+
+Promise.all([fetch("/gifs/gifs.json", {cache: "no-cache"}).then(r => r.json()), loadSaved().catch(() => {}), loadSettings()]).then(([d]) => {
+  gifs = (d.gifs || []).slice().sort(ORDER.newest);
+  $("offline").hidden = navigator.onLine; render(); meter();
+  if (!matchMedia("(pointer: coarse)").matches) q.focus();   // no keyboard pop-up on phones
+  recheck(RELOADED).catch(() => {}).then(capPrefetch).catch(() => {});
+  if (RELOADED) refreshMedia();
+}).catch(() => { document.getElementById("empty").hidden = false;
+                 document.getElementById("empty").textContent = navigator.onLine ? "Could not load gifs.json."
+                   : "Offline, and this device has no saved copy of the collection yet."; });
+$("offline").hidden = navigator.onLine;
+</script>
+</body>
+</html>

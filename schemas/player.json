@@ -1,0 +1,94 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "required": [
+    "version",
+    "slug",
+    "title",
+    "file",
+    "shared"
+  ],
+  "properties": {
+    "version": {
+      "const": 2
+    },
+    "slug": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string"
+    },
+    "file": {
+      "type": "string"
+    },
+    "source": {
+      "type": "string"
+    },
+    "shared": {
+      "type": "string"
+    },
+    "model": {
+      "type": "string"
+    },
+    "generated": {
+      "type": "string"
+    },
+    "language": {
+      "type": "string"
+    },
+    "summary": {
+      "type": "string"
+    },
+    "duration": {
+      "type": "number"
+    },
+    "key_points": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "chapters": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "t",
+          "title"
+        ],
+        "properties": {
+          "t": {
+            "type": "number"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "segments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "t",
+          "text"
+        ],
+        "properties": {
+          "t": {
+            "type": "number"
+          },
+          "text": {
+            "type": "string"
+          },
+          "end": {
+            "type": "number"
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

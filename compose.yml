@@ -1,0 +1,25 @@
+name: scene-clipper
+services:
+  clip:
+    image: scene-clipper:local
+    build: .
+    depends_on: [web]
+    user: "${CLIP_USER:-1000:1000}"
+    cpus: 4
+    environment:
+      SHARE_CLIP_WATCH: "${CLIP_ORIGIN:-http://127.0.0.1:8080}/w/"
+      SHARE_CLIP_FILES: "${CLIP_ORIGIN:-http://127.0.0.1:8080}/v/"
+      SHARE_CLIP_GALLERY: "${CLIP_ORIGIN:-http://127.0.0.1:8080}/gifs/"
+    volumes:
+      - ${CLIP_MEDIA:-./media}:/media:ro
+      - ./data:/data
+      - ./models:/models
+  web:
+    image: scene-clipper:local
+    entrypoint: ["python", "web.py"]
+    user: "${CLIP_USER:-1000:1000}"
+    read_only: true
+    volumes:
+      - ./data/pub:/data/pub:ro
+    ports:
+      - "127.0.0.1:${CLIP_PORT:-8080}:8080"

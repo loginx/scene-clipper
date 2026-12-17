@@ -1,0 +1,132 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "required": [
+    "updated",
+    "gifs"
+  ],
+  "properties": {
+    "updated": {
+      "type": "string"
+    },
+    "gifs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "slug",
+          "title",
+          "movie",
+          "quote",
+          "link",
+          "gif",
+          "thumb",
+          "date",
+          "created",
+          "gif_file"
+        ],
+        "properties": {
+          "slug": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "movie": {
+            "type": "string"
+          },
+          "quote": {
+            "type": "string"
+          },
+          "link": {
+            "type": "string"
+          },
+          "gif": {
+            "type": "string"
+          },
+          "thumb": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string"
+          },
+          "created": {
+            "type": "string"
+          },
+          "gif_file": {
+            "anyOf": [
+              {
+                "$ref": "#/definitions/media"
+              },
+              {
+                "const": ""
+              }
+            ]
+          },
+          "clip": {
+            "type": "object",
+            "required": [
+              "slug",
+              "link",
+              "url"
+            ],
+            "properties": {
+              "slug": {
+                "type": "string"
+              },
+              "link": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              },
+              "v": {
+                "type": "string"
+              },
+              "length": {
+                "type": "number"
+              },
+              "subs": {
+                "type": "boolean"
+              },
+              "full": {
+                "$ref": "#/definitions/media"
+              },
+              "lite": {
+                "$ref": "#/definitions/media"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false,
+  "definitions": {
+    "media": {
+      "type": "object",
+      "required": [
+        "bytes",
+        "w",
+        "h"
+      ],
+      "properties": {
+        "bytes": {
+          "type": "integer"
+        },
+        "w": {
+          "type": "integer"
+        },
+        "h": {
+          "type": "integer"
+        },
+        "s": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

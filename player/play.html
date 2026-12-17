@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Video</title>
+<link rel="stylesheet" href="/p/play.css">
+</head>
+<body>
+<main>
+  <h1 id="title">Video</h1>
+  <video id="v" controls playsinline preload="metadata"></video>
+  <div class="bar" role="group" aria-label="Playback speed">
+    <button data-rate="0.75">0.75×</button>
+    <button data-rate="1">1×</button>
+    <button data-rate="1.25">1.25×</button>
+    <button data-rate="1.5">1.5×</button>
+    <button data-rate="1.75">1.75×</button>
+    <button data-rate="2">2×</button>
+    <button data-rate="2.5">2.5×</button>
+    <button data-rate="3">3×</button>
+  </div>
+  <div class="bar">
+    <button id="back">↺ 10 s</button>
+    <button id="fwd">10 s ↻</button>
+    <a id="dl" download>Download</a>
+  </div>
+  <p class="keys">Keys: space play/pause · <kbd>j</kbd>/<kbd>l</kbd> −/+10 s · <kbd>←</kbd>/<kbd>→</kbd> −/+5 s ·
+    <kbd>&lt;</kbd>/<kbd>&gt;</kbd> slower/faster · <kbd>0</kbd>–<kbd>9</kbd> jump to 0–90 % · <kbd>f</kbd> fullscreen</p>
+  <p id="err" hidden>This video isn't available.</p>
+  <section id="sum" hidden>
+    <h2>Summary</h2>
+    <p id="sumtext"></p>
+    <ul id="points"></ul>
+    <div id="chapters" class="chips"></div>
+  </section>
+  <section id="tx" hidden>
+    <h2>Transcript <small id="txmeta"></small></h2>
+    <input id="find" type="search" placeholder="Find in transcript" aria-label="Find in transcript">
+    <ol id="lines"></ol>
+  </section>
+</main>
+<script src="/p/play.js"></script>
+</body>
+</html>

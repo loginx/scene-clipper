@@ -1,0 +1,78 @@
+# scene-clipper
+
+Turn a line of dialogue into a subtitled MP4 and a GIF.
+The tool finds the line in the subtitles and uses the audio to pick the cut.
+One command makes both files and starts a local player and gallery.
+
+## Requirements
+
+Use Docker with Compose v2 or later and Linux containers.
+The build and first run need internet access.
+Whisper runs on the CPU. Its models use about 2 GB of disk space.
+Allow more space for the image, your media and the output.
+
+## Quick start with Sintel
+
+Start in the `scene-clipper` directory. In a POSIX shell, run
+
+```sh
+mkdir -p media data/pub models
+export CLIP_USER="$(id -u):$(id -g)"
+docker compose build clip
+```
+
+Download [Sintel by the Blender Foundation](https://download.blender.org/durian/movies/Sintel.2010.720p.mkv.zip)
+([CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)).
+Extract `Sintel.2010.720p.mkv` into `media/`.
+
+```sh
+docker compose run --rm clip --file Sintel.2010.720p.mkv \
+  --quote "This blade has a dark past" --slug dark-past
+```
+
+Open the [player](http://127.0.0.1:8080/w/dark-past) or the
+[gallery](http://127.0.0.1:8080/gifs/).
+Find the MP4 and GIF in `data/pub/v/`.
+Run `docker compose down` to stop the server.
+Run `docker compose up -d web` to start it again.
+
+## Clip your own media
+
+Put your video in `media/` or set `CLIP_MEDIA` to an absolute directory.
+The tool mounts it read-only. Use a new slug for each clip.
+For quote search, use embedded English text subtitles or a matching
+file such as `Movie.en.srt` next to `Movie.mkv`.
+
+```sh
+docker compose run --rm clip --file Movie.mkv --find "search words"
+docker compose run --rm clip --file Movie.mkv --start 1:02 --end 1:08 --slug short-scene --gif
+docker compose run --rm clip --help
+```
+
+Add `--dry-run` to a quote command to preview the timing before cutting.
+Use `--match 2` to choose the second match.
+Use `--no-publish` to keep the render in `data/work/` only.
+Repeat an interrupted command to resume it. Keep `data/` and `models/` between runs.
+
+## Limits
+
+- Quote search cannot read image subtitles. Default limits are 10 minutes per MP4 and 15 seconds per GIF.
+- Whisper can mishear words. Check the player transcript against the video.
+  Use `--no-wait` to skip the transcript. Quote timing still uses Whisper.
+- The server reads only `data/pub/` and the bundled player assets.
+  It listens on loopback and has no login. Links work on this computer.
+  To use another port, set both `CLIP_PORT=8081` and
+  `CLIP_ORIGIN=http://127.0.0.1:8081` in your shell before creating clips.
+  Gallery cards store absolute links.
+
+## Tests and licenses
+
+Run `docker compose build --no-cache` to rebuild and run the offline tests.
+They use synthetic dialogue. No movies or models ship with the code.
+
+Only clip media you have the right to use.
+
+The code uses the [MIT license](LICENSE).
+The bundled [mp4-muxer](player/gifs-mp4-muxer.js) uses the same license
+and is copyright 2023 Vanilagy.
+The [caption fonts](player/gifs-font-LICENSE.txt) use the SIL Open Font License 1.1.

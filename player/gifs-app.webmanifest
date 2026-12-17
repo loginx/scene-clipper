@@ -1,0 +1,16 @@
+{
+  "name": "GIF collection",
+  "short_name": "GIFs",
+  "description": "Local GIF collection, searchable and available offline.",
+  "id": "/gifs/",
+  "start_url": "/gifs/",
+  "scope": "/gifs/",
+  "display": "standalone",
+  "background_color": "#141413",
+  "theme_color": "#2f6fde",
+  "icons": [
+    {"src": "/gifs/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "/gifs/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "/gifs/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
