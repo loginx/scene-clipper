@@ -5,11 +5,13 @@ The tool finds the line in the subtitles and uses the audio to pick the cut.
 One command makes both files and starts a local player and gallery.
 
 <p>
-  <img src="docs/images/dark-past.gif" width="49%" alt="A man holds up a blade and says, “This blade has a dark past.”">
-  <img src="docs/images/sit-still.gif" width="49%" alt="Sintel bandages a young dragon and says, “Hey, sit still.”">
+  <img src="docs/images/few-word.gif" width="32%" alt="Kevin from The Office says, “So me think, why waste time say lot word when few word do trick?”">
+  <img src="docs/images/les-incompetents.gif" width="32%" alt="Linnie from Home Alone says, “You're what the French call les incompetents.”">
+  <img src="docs/images/blame-canada.gif" width="32%" alt="Sheila Broflovski points at a Blame Canada sign at a South Park PTA meeting and says, “No! Blame Canada!”">
 </p>
 
-GIFs and screenshots from Sintel (c) copyright Blender Foundation, durian.blender.org, CC BY 3.0.
+Sample GIFs are short excerpts from The Office (US), Home Alone and South Park: Bigger, Longer & Uncut, made with this tool. Their rights stay with their owners.
+Screenshots show Sintel (c) copyright Blender Foundation, durian.blender.org, CC BY 3.0.
 See the [film](https://durian.blender.org/) and [license](https://creativecommons.org/licenses/by/3.0/).
 
 ## Requirements
