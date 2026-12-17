@@ -11,13 +11,13 @@ Only clip media the user has the right to use. If rights are unclear, ask first.
 
 Follow the README setup in the checkout. Match the title and year in
 `media/` or `CLIP_MEDIA`. Resolve ambiguous editions with the user.
-Pass the relative path to `--file`.
+Pass the relative path to `--file`. Replace the example filename with yours.
 
 Interpret the request yourself. Scene Clipper searches English subtitle text.
 Whisper times the speech. Start with distinctive words.
 
 ```sh
-docker compose run --rm clip --file Sintel.2010.720p.mkv --find "dark past"
+docker compose run --rm clip --file The.Office.US.S08E02.mkv --find "few word do trick"
 ```
 
 Read the nearby lines. Try shorter phrases if needed. If English text
@@ -31,8 +31,9 @@ Choose a short, unused slug with lowercase words separated by hyphens.
 Check both the slug and its `-gif` companion in `data/pub/v/`.
 
 ```sh
-docker compose run --rm clip --file Sintel.2010.720p.mkv \
-  --quote "This blade has a dark past" --slug sintel-dark-past --dry-run
+docker compose run --rm clip --file The.Office.US.S08E02.mkv \
+  --quote "So me think, why waste time say lot word when few word do trick?" \
+  --slug few-word --dry-run
 ```
 
 Compare the words heard with the captions and times. Inspect the printed
@@ -46,14 +47,17 @@ Preview again after changes.
 
 ## Join several moments
 
-For “every time he says money,” search for “money” and check the speaker
-in each result. Select at least two distinct moments from one file.
-Avoid overlaps.
+For “every time they sing Blame Canada,” search for “Blame Canada”
+and check each result against the audio. Select at least two distinct
+moments from one file. Avoid overlaps.
+
+This example joins two lines from Kevin’s explanation in *The Office*.
 
 ```sh
-docker compose run --rm clip --file Sintel.2010.720p.mkv --montage \
-  --quote "This blade has a dark past" --quote "It has shed much innocent blood" \
-  --gif-segment 2 --slug sintel-blade --dry-run
+docker compose run --rm clip --file The.Office.US.S08E02.mkv --montage \
+  --quote "Me mechanic not speak English" \
+  --quote "So me think, why waste time say lot word when few word do trick?" \
+  --gif-segment 2 --slug kevin-montage --dry-run
 ```
 
 If you use `--match`, give one number per quote. Alternatively, repeat

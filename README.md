@@ -10,9 +10,9 @@ One command makes both files and starts a local player and gallery.
   <img src="docs/images/blame-canada.gif" width="32%" alt="Sheila Broflovski points at a Blame Canada sign at a South Park PTA meeting and says, “No! Blame Canada!”">
 </p>
 
-Sample GIFs are short excerpts from The Office (US), Home Alone and South Park: Bigger, Longer & Uncut, made with this tool. Their rights stay with their owners.
-Screenshots show Sintel (c) copyright Blender Foundation, durian.blender.org, CC BY 3.0.
-See the [film](https://durian.blender.org/) and [license](https://creativecommons.org/licenses/by/3.0/).
+The screenshots and GIFs show short excerpts from *The Office (US)*,
+*Home Alone* and *South Park: Bigger, Longer & Uncut*.
+All rights remain with their owners.
 
 ## Requirements
 
@@ -50,18 +50,18 @@ Run `docker compose up -d web` to start it again.
 
 In the player, search the transcript. Select a timestamp to play that line.
 
-![The Sintel player highlights “Hey, sit still” in the transcript as the line plays.](docs/images/player.webp)
+![The player highlights the current line in the transcript as Kevin says “when few word do trick?” in The Office.](docs/images/player.webp)
 
 In the gallery, search by title or quote. Select a preview to play the video.
 
-![Three Sintel cards in the gallery with quotes, clip lengths and Share buttons.](docs/images/gallery.webp)
+![Gallery cards for South Park, Home Alone and The Office show a quote, clip length and Share button.](docs/images/gallery.webp)
 
 Select **Share** on a card to download the MP4 or GIF, add a caption, or copy a link.
 The links work on this computer. To share with someone else, send the file.
 
 <p>
-  <img src="docs/images/share.webp" width="68%" alt="A search for blade returns one card. The desktop Share menu shows download, caption, link, player and offline options.">
-  <img src="docs/images/share-phone.webp" width="30%" alt="At phone width, the Share menu opens at the bottom of the gallery for “Hey, sit still.”">
+  <img src="docs/images/share.webp" width="68%" alt="A search for “incompetents” finds Home Alone. The desktop Share menu offers downloads, captions, links, the player and offline storage.">
+  <img src="docs/images/share-phone.webp" width="30%" alt="On a phone, the Share menu opens at the bottom of the gallery for Kevin’s “few word” clip.">
 </p>
 
 ## Clip your own media
@@ -69,11 +69,15 @@ The links work on this computer. To share with someone else, send the file.
 Put your video in `media/` or set `CLIP_MEDIA` to an absolute directory.
 The tool mounts it read-only. Use a new slug for each clip.
 For quote search, use embedded English text subtitles or a matching
-file such as `Movie.en.srt` next to `Movie.mkv`.
+file such as `Home.Alone.1990.en.srt` next to `Home.Alone.1990.mkv`.
+
+In *Home Alone*, the line “les incompetents” comes up twice.
+This example cuts the first one. Check the times for your edition.
 
 ```sh
-docker compose run --rm clip --file Movie.mkv --find "search words"
-docker compose run --rm clip --file Movie.mkv --start 1:02 --end 1:08 --slug short-scene --gif
+docker compose run --rm clip --file Home.Alone.1990.mkv --find "les incompetents"
+docker compose run --rm clip --file Home.Alone.1990.mkv \
+  --start 4:26.45 --end 4:29.98 --slug les-incompetents --gif
 docker compose run --rm clip --help
 ```
 
@@ -106,7 +110,7 @@ ln -s ../../skills/scene-clipper .agents/skills/scene-clipper
 
 Start a session in this repository and try this request.
 
-> In Sintel, find the part about the blade’s dark past. Make a short clip and a GIF.
+> In The Office (US), season 8, episode 2, find the part where Kevin explains why he uses fewer words. Make a short clip and a GIF.
 
 ## Limits
 
@@ -122,7 +126,7 @@ Start a session in this repository and try this request.
 ## Tests and licenses
 
 Run `docker compose build --no-cache` to rebuild and run the offline tests.
-They use synthetic dialogue. The full movie and the models are separate downloads.
+They use synthetic dialogue. The full videos and models are separate downloads.
 
 Only clip media you have the right to use.
 
